@@ -1,15 +1,32 @@
 export default async function handler(req, res) {
   // Set CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
   }
 
+  // Handle GET requests (health check / browser direct visit)
+  if (req.method === 'GET') {
+    const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+    const CHAT_IDS = (process.env.TELEGRAM_CHAT_IDS || '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
+
+    return res.status(200).json({
+      status: 'active',
+      endpoint: '/api/send-telegram',
+      botConfigured: Boolean(BOT_TOKEN),
+      chatIdsCount: CHAT_IDS.length,
+      message: 'Telegram API endpoint is healthy and ready to accept POST requests.',
+    });
+  }
+
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    return res.status(405).json({ error: 'Method not allowed. Please use POST.' });
   }
 
   const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
