@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Roboto', 'Inter', 'Noto Sans Khmer', sans-serif;
+    background-color: #fde8e8;
+    color: #202124;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+}
+
+/* Google Forms-inspired input underline animation */
+.gf-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #dadce0;
+  padding: 8px 0;
+  font-size: 14px;
+  background: transparent;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.gf-input:focus {
+  border-bottom: 2px solid #ff0000;
+  padding-bottom: 7px;
+}
+
+.gf-input-error {
+  border-bottom: 2px solid #d93025;
+  padding-bottom: 7px;
+}
+
+/* Smooth fade-in animation */
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInSlide 0.28s ease-out forwards;
+}

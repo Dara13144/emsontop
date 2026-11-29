@@ -1,0 +1,129 @@
+const APPLICATIONS_KEY = 'ems_applications_v1';
+const TELEGRAM_CONFIG_KEY = 'ems_telegram_config_v1';
+
+export const DEFAULT_TELEGRAM_CONFIG = {
+  TELEGRAM_API_ENDPOINT: '/api/send-telegram',
+  TELEGRAM_CHAT_ID: '8361673413,-1005911764205',
+  // Never store or expose TELEGRAM_BOT_TOKEN in frontend JavaScript.
+  // Backend proxy at TELEGRAM_API_ENDPOINT holds the bot token securely.
+  TELEGRAM_BOT_TOKEN_CONFIGURED_ON_BACKEND: true,
+  demoMode: false,
+};
+
+export function getApplications() {
+  try {
+    const raw = localStorage.getItem(APPLICATIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveApplication(application) {
+  const existing = getApplications();
+  const newApp = {
+    ...application,
+    id: `EMS-${Date.now().toString(36).toUpperCase()}`,
+    status: 'NEW',
+    submittedAt: new Date().toISOString(),
+  };
+  const updated = [newApp, ...existing];
+  localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(updated));
+  return newApp;
+}
+
+export function updateApplicationStatus(id, status) {
+  const existing = getApplications();
+  const updated = existing.map((app) =>
+    app.id === id ? { ...app, status } : app
+  );
+  localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function deleteApplication(id) {
+  const existing = getApplications();
+  const updated = existing.filter((app) => app.id !== id);
+  localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function getTelegramConfig() {
+  try {
+    const raw = localStorage.getItem(TELEGRAM_CONFIG_KEY);
+    if (!raw) return DEFAULT_TELEGRAM_CONFIG;
+    return { ...DEFAULT_TELEGRAM_CONFIG, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_TELEGRAM_CONFIG;
+  }
+}
+
+export function saveTelegramConfig(config) {
+  const sanitized = {
+    TELEGRAM_API_ENDPOINT: (config.TELEGRAM_API_ENDPOINT || '').trim(),
+    TELEGRAM_CHAT_ID: (config.TELEGRAM_CHAT_ID || '').trim(),
+    TELEGRAM_BOT_TOKEN_CONFIGURED_ON_BACKEND: Boolean(
+      config.TELEGRAM_BOT_TOKEN_CONFIGURED_ON_BACKEND
+    ),
+    demoMode: Boolean(config.demoMode),
+  };
+  localStorage.setItem(TELEGRAM_CONFIG_KEY, JSON.stringify(sanitized));
+  return sanitized;
+}
+
+export function exportApplicationsToCSV(applications) {
+  const headers = [
+    'ID',
+    'Name & ID',
+    'Gender',
+    'Age',
+    'Gang Name / ID / Position',
+    'Play Time',
+    'Work Shift',
+    'Available Working Hours',
+    'Status',
+    'Submitted At',
+  ];
+
+  const escapeCsv = (val) => {
+    const str = String(val ?? '');
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const rows = applications.map((app) => [
+    app.id,
+    app.nameAndId,
+    app.gender,
+    app.age,
+    app.gangInfo || '-',
+    app.playTime || '-',
+    app.workShift,
+    app.workSchedule || '-',
+    app.status,
+    app.submittedAt,
+  ]);
+
+  const csvContent = [headers, ...rows]
+    .map((row) => row.map(escapeCsv).join(','))
+    .join('\n');
+
+  const blob = new Blob(['\uFEFF' + csvContent], {
+    type: 'text/csv;charset=utf-8;',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute(
+    'download',
+    `ems-applications-${new Date().toISOString().slice(0, 10)}.csv`
+  );
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
