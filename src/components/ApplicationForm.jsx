@@ -407,10 +407,10 @@ export default function ApplicationForm({ onSuccess }) {
         {/* Q4 */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៤៖ ប្រសិនបើសមាជិកក្នុងអង្គភាព ឬអ្នកជំងឺមានការខឹងសម្បារ ឬមិនពេញចិត្ត តើអ្នកនឹងដោះស្រាយបែបណា?
+            សំណួរទី ៤៖ តើយល់យ៉ាងណាដែររវាងស្ថាប័នរដ្ឋ និង Gang?
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (របៀបដោះស្រាយជម្លោះ និងការទប់ទល់អារម្មណ៍នៅពេលបម្រើការងារ)
+            (ការបែងចែកតួនាទីអព្យាក្រឹត្យរបស់គ្រូពេទ្យរវាងស្ថាប័នរដ្ឋ និងក្រុម Gang ក្នុងក្រុង)
           </p>
           <textarea
             rows="3"
@@ -425,10 +425,10 @@ export default function ApplicationForm({ onSuccess }) {
         {/* Q5 */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៥៖ តើអ្នកអាចបែងចែកពេលវេលាធ្វើការ និងគោរពតាមវេនការងារ (Shift Duty) បានកម្រិតណា?
+            សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ការធានាលើវត្តមាន On-duty និងការគោរពវិន័យម៉ោងពេល)
+            (Scene Safety និងវិធានការការពារអាយុជីវិតខ្លួនឯងនៅពេលចុះជួយសង្គ្រោះ)
           </p>
           <textarea
             rows="3"
@@ -443,10 +443,10 @@ export default function ApplicationForm({ onSuccess }) {
         {/* Q6 */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៦៖ តើអ្នកយល់យ៉ាងណាចំពោះការធ្វើការជាក្រុម (Teamwork) និងការគោរពបទបញ្ជាពីថ្នាក់ដឹកនាំ?
+            សំណួរទី ៦៖ តើធ្លាប់បានដឹងអំពីច្បាប់ពេទ្យ ឬការដាក់ Bill ដែរទេ? (យ៉ាងតិចណាស់ឱ្យបាន ៣ ចំណុច)
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ស្មារតីសាមគ្គីភាព និងការស្តាប់ការណែនាំពី Senior / High Command)
+            (ច្បាប់ទូទៅក្នុងពេទ្យ ឬនីតិវិធីនៃការចេញថ្លៃសេវា/Bill ព្យាបាល)
           </p>
           <textarea
             rows="3"

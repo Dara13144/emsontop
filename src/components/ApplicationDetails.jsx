@@ -113,9 +113,9 @@ export default function ApplicationDetails({
                 { title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ', ans: application.q1_reason },
                 { title: 'សំណួរទី ២៖ តើ Roleplay មានន័យដូចម្តេច?', ans: application.q2_experience },
                 { title: 'សំណួរទី ៣៖ ចូររៀបរាប់ពាក្យបច្ចេកទេសក្នុង Roleplay ឱ្យបាន ៥ ឡើងទៅ', ans: application.q3_scene_safety },
-                { title: '៤. ដំណោះស្រាយនៅពេលមានជម្លោះ ឬការខឹងសម្បារ', ans: application.q4_conflict },
-                { title: '៥. ការបែងចែកពេលវេលា និងការគោរពវេនការងារ', ans: application.q5_time_commitment },
-                { title: '៦. ការយល់ឃើញលើការងារជាក្រុម និងការគោរពបទបញ្ជា', ans: application.q6_teamwork },
+                { title: 'សំណួរទី ៤៖ តើយល់យ៉ាងណាដែររវាងស្ថាប័នរដ្ឋ និង Gang?', ans: application.q4_conflict },
+                { title: 'សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ', ans: application.q5_time_commitment },
+                { title: 'សំណួរទី ៦៖ តើធ្លាប់បានដឹងអំពីច្បាប់ពេទ្យ ឬការដាក់ Bill ដែរទេ? (៣ ចំណុច)', ans: application.q6_teamwork },
                 { title: '៧. ការសន្យាគោរពតាមច្បាប់ផ្ទៃក្នុង EMS', ans: application.q7_rules_agreement },
               ].map((item, idx) => (
                 <div key={idx} className="rounded-lg border border-gray-100 bg-gray-50 p-3.5 text-xs">

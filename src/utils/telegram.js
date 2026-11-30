@@ -9,9 +9,9 @@ export function formatTelegramMessage(app) {
     app.q1_reason ? `1️⃣ **សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ:**\n${app.q1_reason}` : '',
     app.q2_experience ? `2️⃣ **សំណួរទី ២៖ អត្ថន័យនៃ Roleplay:**\n${app.q2_experience}` : '',
     app.q3_scene_safety ? `3️⃣ **សំណួរទី ៣៖ ពាក្យបច្ចេកទេសក្នុង Roleplay (៥ ឡើងទៅ):**\n${app.q3_scene_safety}` : '',
-    app.q4_conflict ? `4️⃣ **ការដោះស្រាយជម្លោះ:**\n${app.q4_conflict}` : '',
-    app.q5_time_commitment ? `5️⃣ **ការបែងចែកពេលវេលា/Shift:**\n${app.q5_time_commitment}` : '',
-    app.q6_teamwork ? `6️⃣ **ការងារជាក្រុម/គោរពបញ្ជា:**\n${app.q6_teamwork}` : '',
+    app.q4_conflict ? `4️⃣ **សំណួរទី ៤៖ រវាងស្ថាប័នរដ្ឋ និង Gang:**\n${app.q4_conflict}` : '',
+    app.q5_time_commitment ? `5️⃣ **សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ:**\n${app.q5_time_commitment}` : '',
+    app.q6_teamwork ? `6️⃣ **សំណួរទី ៦៖ ច្បាប់ពេទ្យ/ការដាក់ Bill (៣ ចំណុច):**\n${app.q6_teamwork}` : '',
     app.q7_rules_agreement ? `7️⃣ **ការសន្យាគោរពច្បាប់:**\n${app.q7_rules_agreement}` : '',
   ]
     .filter(Boolean)
