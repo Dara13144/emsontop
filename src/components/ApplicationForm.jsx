@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Award, CheckCircle2, HelpCircle, Loader2, RotateCcw, Send, Sparkles } from 'lucide-react';
+import { AlertCircle, CheckCircle2, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
 import EmsBanner from './EmsBanner';
 import { saveApplication } from '../utils/storage';
 import { sendApplicationToTelegram } from '../utils/telegram';
-import { evaluateRealInterviewScore } from '../utils/scoring';
+import { calculateRadioInterviewScore } from '../utils/scoring';
 
 const INITIAL_FORM = {
   nameAndId: '',
@@ -44,9 +44,9 @@ export default function ApplicationForm({ onSuccess }) {
   const [submitError, setSubmitError] = useState('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
-  // Real-time Interview Score 0 to 10 based on answers
+  // Calculate interview score 0 to 10 from radio selections (ត្រូវ, ខុស, ពាក់កណ្តាល)
   const currentEvaluation = useMemo(() => {
-    return evaluateRealInterviewScore(form);
+    return calculateRadioInterviewScore(form);
   }, [
     form.q1_reason,
     form.q2_experience,
@@ -404,7 +404,7 @@ export default function ApplicationForm({ onSuccess }) {
             </h3>
           </div>
           <p className="mt-1 text-xs text-red-600">
-            សូមឆ្លើយសំណួរខាងក្រោមឱ្យបានក្បោះក្បាយ ដើម្បីឱ្យគណៈកម្មការធ្វើការពិចារណាលើពាក្យសុំរបស់អ្នក។
+            សូមជ្រើសរើសចម្លើយ ត្រូវ, ខុស ឬ ពាក់កណ្តាល សម្រាប់សំណួរនីមួយៗខាងក្រោម៖
           </p>
         </div>
 
@@ -416,14 +416,22 @@ export default function ApplicationForm({ onSuccess }) {
           <p className="mt-0.5 text-xs text-[#5f6368]">
             (ហេតុអ្វីបានជាអ្នកជ្រើសរើសការងារជាគ្រូពេទ្យសង្គ្រោះបន្ទាន់?)
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.q1_reason}
-            onChange={(e) => handleChange('q1_reason', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="q1_reason"
+                  value={opt}
+                  checked={form.q1_reason === opt}
+                  onChange={(e) => handleChange('q1_reason', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Q2 */}
@@ -432,16 +440,24 @@ export default function ApplicationForm({ onSuccess }) {
             សំណួរទី ២៖ តើ Roleplay មានន័យដូចម្តេច?
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (សូមពន្យល់ពីការយល់ដឹងរបស់អ្នកអំពីពាក្យថា Roleplay ក្នុងសង្គម FiveM / ហ្គេម)
+            (ការយល់ដឹងរបស់អ្នកអំពីពាក្យថា Roleplay ក្នុងសង្គម FiveM / ហ្គេម)
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.q2_experience}
-            onChange={(e) => handleChange('q2_experience', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="q2_experience"
+                  value={opt}
+                  checked={form.q2_experience === opt}
+                  onChange={(e) => handleChange('q2_experience', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Q3 */}
@@ -452,14 +468,22 @@ export default function ApplicationForm({ onSuccess }) {
           <p className="mt-0.5 text-xs text-[#5f6368]">
             (ឧទាហរណ៍៖ IC, OOC, RDM, VDM, Fail RP, Metagaming, Fear RP, Powergaming...)
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.q3_scene_safety}
-            onChange={(e) => handleChange('q3_scene_safety', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="q3_scene_safety"
+                  value={opt}
+                  checked={form.q3_scene_safety === opt}
+                  onChange={(e) => handleChange('q3_scene_safety', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Q4 */}
@@ -470,14 +494,22 @@ export default function ApplicationForm({ onSuccess }) {
           <p className="mt-0.5 text-xs text-[#5f6368]">
             (ការបែងចែកតួនាទីអព្យាក្រឹត្យរបស់គ្រូពេទ្យរវាងស្ថាប័នរដ្ឋ និងក្រុម Gang ក្នុងក្រុង)
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.q4_conflict}
-            onChange={(e) => handleChange('q4_conflict', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="q4_conflict"
+                  value={opt}
+                  checked={form.q4_conflict === opt}
+                  onChange={(e) => handleChange('q4_conflict', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Q5 */}
@@ -488,14 +520,22 @@ export default function ApplicationForm({ onSuccess }) {
           <p className="mt-0.5 text-xs text-[#5f6368]">
             (Scene Safety និងវិធានការការពារអាយុជីវិតខ្លួនឯងនៅពេលចុះជួយសង្គ្រោះ)
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.q5_time_commitment}
-            onChange={(e) => handleChange('q5_time_commitment', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="q5_time_commitment"
+                  value={opt}
+                  checked={form.q5_time_commitment === opt}
+                  onChange={(e) => handleChange('q5_time_commitment', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Q6 */}
@@ -506,14 +546,22 @@ export default function ApplicationForm({ onSuccess }) {
           <p className="mt-0.5 text-xs text-[#5f6368]">
             (ច្បាប់ទូទៅក្នុងពេទ្យ ឬនីតិវិធីនៃការចេញថ្លៃសេវា/Bill ព្យាបាល)
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.q6_teamwork}
-            onChange={(e) => handleChange('q6_teamwork', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="q6_teamwork"
+                  value={opt}
+                  checked={form.q6_teamwork === opt}
+                  onChange={(e) => handleChange('q6_teamwork', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Q7 */}
@@ -522,16 +570,24 @@ export default function ApplicationForm({ onSuccess }) {
             សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ឧ.(មេ ឬ អ្នកដែលមានតំណែងធំជាងយើង) ត្រូវ ឬ ខុស?
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (សូមបញ្ជាក់ថា ត្រូវ ឬ ខុស រួមទាំងមូលហេតុ និងទស្សនៈផ្ទាល់ខ្លួនរបស់អ្នក)
+            (ការគោរពវិន័យផ្ទៃក្នុង ឋានានុក្រម និងក្រមសីលធម៌ក្នុងស្ថាប័ន)
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.q7_rules_agreement}
-            onChange={(e) => handleChange('q7_rules_agreement', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="q7_rules_agreement"
+                  value={opt}
+                  checked={form.q7_rules_agreement === opt}
+                  onChange={(e) => handleChange('q7_rules_agreement', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Q8 */}
@@ -542,14 +598,22 @@ export default function ApplicationForm({ onSuccess }) {
           <p className="mt-0.5 text-xs text-[#5f6368]">
             សុជីវធម៌ ពាក្យសំដីគួរសម ការគោរព និងឥរិយាបថពេលទាក់ទងជាមួយប្រជាជនក្នុងក្រុង
           </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.citizenCommunication}
-            onChange={(e) => handleChange('citizenCommunication', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 space-y-3">
+            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
+              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
+                <input
+                  type="radio"
+                  name="citizenCommunication"
+                  value={opt}
+                  checked={form.citizenCommunication === opt}
+                  onChange={(e) => handleChange('citizenCommunication', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* Interviewer Name / សម្ភាសន៍ដោយណាគេ */}
