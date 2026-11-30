@@ -9,7 +9,6 @@ const INITIAL_FORM = {
   gender: '',
   age: '',
   throatClarity: '',
-  interviewer: '',
   gangInfo: '',
   playTime: '',
   workShift: '',
@@ -21,6 +20,7 @@ const INITIAL_FORM = {
   q5_time_commitment: '',
   q6_teamwork: '',
   q7_rules_agreement: '',
+  interviewerName: '',
 };
 
 const PLAY_TIME_OPTIONS = ['1–2h', '2–3h', '3–4h', '4–5h', '5–6h'];
@@ -87,7 +87,6 @@ export default function ApplicationForm({ onSuccess }) {
         gender: form.gender,
         age: form.age.trim(),
         throatClarity: form.throatClarity,
-        interviewer: form.interviewer.trim(),
         gangInfo: form.gangInfo.trim(),
         playTime: form.playTime,
         workShift: form.workShift,
@@ -99,6 +98,7 @@ export default function ApplicationForm({ onSuccess }) {
         q5_time_commitment: form.q5_time_commitment.trim(),
         q6_teamwork: form.q6_teamwork.trim(),
         q7_rules_agreement: form.q7_rules_agreement.trim(),
+        interviewerName: form.interviewerName.trim(),
       });
 
       const telegramResult = await sendApplicationToTelegram(savedApp);
@@ -279,24 +279,6 @@ export default function ApplicationForm({ onSuccess }) {
               </label>
             ))}
           </div>
-        </div>
-
-        {/* Interviewer / សម្ភាសន៍ដោយណាគេ */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សម្ភាសន៍ដោយណាគេ? (Interviewer / Panel)
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            ឈ្មោះអ្នកសម្ភាសន៍ ឬគណៈកម្មការដែលបានកោះហៅសម្ភាសន៍ (បើមាន)
-          </p>
-          <input
-            type="text"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក (ឧ. EMS Director / Leader)"
-            value={form.interviewer}
-            onChange={(e) => handleChange('interviewer', e.target.value)}
-            disabled={isSubmitting}
-          />
         </div>
 
         {/* 4. Gang Name / Gang ID / Position */}
@@ -526,6 +508,24 @@ export default function ApplicationForm({ onSuccess }) {
             placeholder="Your answer / ចម្លើយរបស់អ្នក"
             value={form.q7_rules_agreement}
             onChange={(e) => handleChange('q7_rules_agreement', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Interviewer Name / សម្ភាសន៍ដោយណាគេ */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            - សម្ភាសន៍ដោយណាគេ (Interviewer Name / ID)
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            ឈ្មោះ ឬ អត្តលេខរបស់អ្នកសម្ភាសន៍ / គណៈកម្មការ
+          </p>
+          <input
+            type="text"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.interviewerName}
+            onChange={(e) => handleChange('interviewerName', e.target.value)}
             disabled={isSubmitting}
           />
         </div>

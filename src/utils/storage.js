@@ -85,7 +85,6 @@ export function exportApplicationsToCSV(applications) {
     'Gender',
     'Age',
     'Throat Clarity / បំពង់ក',
-    'Interviewer / សម្ភាសន៍ដោយ',
     'Gang Name / ID / Position',
     'Play Time',
     'Work Shift',
@@ -97,6 +96,7 @@ export function exportApplicationsToCSV(applications) {
     'Q5 Time Commitment',
     'Q6 Teamwork',
     'Q7 Rules Agreement',
+    'Interviewer / សម្ភាសន៍ដោយណាគេ',
     'Status',
     'Submitted At',
   ];
@@ -115,7 +115,6 @@ export function exportApplicationsToCSV(applications) {
     app.gender,
     app.age,
     app.throatClarity || '-',
-    app.interviewer || '-',
     app.gangInfo || '-',
     app.playTime || '-',
     app.workShift,
@@ -127,6 +126,7 @@ export function exportApplicationsToCSV(applications) {
     app.q5_time_commitment || '-',
     app.q6_teamwork || '-',
     app.q7_rules_agreement || '-',
+    app.interviewerName || '-',
     app.status,
     app.submittedAt,
   ]);

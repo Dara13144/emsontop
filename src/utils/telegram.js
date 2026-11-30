@@ -13,6 +13,7 @@ export function formatTelegramMessage(app) {
     app.q5_time_commitment ? `5️⃣ **សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ:**\n${app.q5_time_commitment}` : '',
     app.q6_teamwork ? `6️⃣ **សំណួរទី ៦៖ ច្បាប់ពេទ្យ/ការដាក់ Bill (៣ ចំណុច):**\n${app.q6_teamwork}` : '',
     app.q7_rules_agreement ? `7️⃣ **សំណួរទី ៧៖ ការគោរពនិងឱ្យតម្លៃថ្នាក់លើ (ត្រូវ ឬ ខុស):**\n${app.q7_rules_agreement}` : '',
+    app.interviewerName ? `✍️ **សម្ភាសន៍ដោយណាគេ:**\n${app.interviewerName}` : '',
   ]
     .filter(Boolean)
     .join('\n\n');
@@ -28,8 +29,6 @@ export function formatTelegramMessage(app) {
 🎂 Age: ${app.age}
 
 🎙️ បំពង់ក: ${app.throatClarity || 'N/A'}
-
-📋 សម្ភាសន៍ដោយ: ${app.interviewer || 'N/A'}
 
 🔰 Gang Name / ID / Position: ${app.gangInfo || 'N/A'}
 

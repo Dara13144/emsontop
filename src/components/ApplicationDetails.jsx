@@ -74,13 +74,6 @@ export default function ApplicationDetails({
             </div>
 
             <div className="rounded-lg bg-gray-50 p-3.5">
-              <dt className="text-xs text-[#5f6368]">សម្ភាសន៍ដោយ (Interviewer)</dt>
-              <dd className="mt-1 font-medium text-[#202124]">
-                {application.interviewer || 'N/A'}
-              </dd>
-            </div>
-
-            <div className="rounded-lg bg-gray-50 p-3.5">
               <dt className="text-xs text-[#5f6368]">
                 Gang Name / Gang ID / Position
               </dt>
@@ -131,6 +124,7 @@ export default function ApplicationDetails({
                 { title: 'សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ', ans: application.q5_time_commitment },
                 { title: 'សំណួរទី ៦៖ តើធ្លាប់បានដឹងអំពីច្បាប់ពេទ្យ ឬការដាក់ Bill ដែរទេ? (៣ ចំណុច)', ans: application.q6_teamwork },
                 { title: 'សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ត្រូវ ឬ ខុស?', ans: application.q7_rules_agreement },
+                { title: '- សម្ភាសន៍ដោយណាគេ (Interviewer)', ans: application.interviewerName },
               ].map((item, idx) => (
                 <div key={idx} className="rounded-lg border border-gray-100 bg-gray-50 p-3.5 text-xs">
                   <p className="font-semibold text-[#202124]">{item.title}</p>
