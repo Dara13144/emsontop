@@ -102,7 +102,7 @@ export default function ApplicationForm({ onSuccess }) {
         q7_rules_agreement: form.q7_rules_agreement.trim(),
         interviewerName: form.interviewerName.trim(),
         citizenCommunication: form.citizenCommunication.trim(),
-        interviewScore: form.interviewScore,
+        interviewScore: '____ / 10',
       });
 
       const telegramResult = await sendApplicationToTelegram(savedApp);
@@ -550,38 +550,6 @@ export default function ApplicationForm({ onSuccess }) {
             onChange={(e) => handleChange('interviewerName', e.target.value)}
             disabled={isSubmitting}
           />
-        </div>
-
-        {/* Interview Score / ពិន្ទុក្នុងការសម្ភាសន៍ (1 to 10) */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            - ពិន្ទុក្នុងការសម្ភាសន៍ (Interview Score: 1 – 10)
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            ជ្រើសរើសពិន្ទុវាយតម្លៃការសម្ភាសន៍ចាប់ពី 1 ដល់ 10
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => (
-              <button
-                key={score}
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => handleChange('interviewScore', String(score))}
-                className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg border text-sm font-semibold transition ${
-                  form.interviewScore === String(score)
-                    ? 'border-[#ff0000] bg-[#ff0000] text-white shadow-sm ring-2 ring-red-200'
-                    : 'border-[#dadce0] bg-white text-[#202124] hover:border-red-300 hover:bg-red-50'
-                }`}
-              >
-                {score}
-              </button>
-            ))}
-          </div>
-          {form.interviewScore && (
-            <p className="mt-2 text-xs font-medium text-emerald-600">
-              ✓ បានជ្រើសរើសពិន្ទុ៖ {form.interviewScore} / 10
-            </p>
-          )}
         </div>
 
         {/* Form Actions */}
