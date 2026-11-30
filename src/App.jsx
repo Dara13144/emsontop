@@ -53,11 +53,15 @@ export default function App() {
           <button
             type="button"
             onClick={() => setPage('form')}
-            className="flex items-center gap-2 text-left"
+            className="flex items-center gap-2.5 text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ff0000] text-white">
-              <Ambulance className="h-4 w-4" />
-            </span>
+            <div className="flex h-9 items-center justify-center rounded-lg bg-black px-2 py-1 shadow-sm transition hover:opacity-90">
+              <img
+                src="/vtb-logo.png"
+                alt="VTB Roleplay"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
             <span className="text-sm font-bold tracking-tight text-[#202124] sm:text-base">
               EMS Recruitment
             </span>
