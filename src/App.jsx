@@ -137,8 +137,8 @@ export default function App() {
       </main>
 
       <footer className="pb-6 text-center text-xs text-[#5f6368]">
-        &copy; 2026 EMS CV Application Form . All rights reserved. dev by{' '}
-        <span className="font-medium text-[#202124]">@DaraApi</span>
+        &copy; 2026 EMS CV Application Form . All rights reserved. Dev by{' '}
+        <span className="font-medium text-[#202124]">EMSGANG</span>
       </footer>
     </div>
   );
