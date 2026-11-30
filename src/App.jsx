@@ -63,7 +63,7 @@ export default function App() {
               />
             </div>
             <span className="text-sm font-bold tracking-tight text-[#202124] sm:text-base">
-              EMS Recruitment
+              EMS ONTOP
             </span>
           </button>
 
