@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AlertCircle, Award, CheckCircle2, HelpCircle, Loader2, RotateCcw, Send, Sparkles } from 'lucide-react';
 import EmsBanner from './EmsBanner';
 import { saveApplication } from '../utils/storage';
 import { sendApplicationToTelegram } from '../utils/telegram';
-import { calculateInterviewScore } from '../utils/scoring';
+import { evaluateRealInterviewScore } from '../utils/scoring';
 
 const INITIAL_FORM = {
   nameAndId: '',
@@ -43,6 +43,20 @@ export default function ApplicationForm({ onSuccess }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+
+  // Real-time Interview Score 0 to 10 based on answers
+  const currentEvaluation = useMemo(() => {
+    return evaluateRealInterviewScore(form);
+  }, [
+    form.q1_reason,
+    form.q2_experience,
+    form.q3_scene_safety,
+    form.q4_conflict,
+    form.q5_time_commitment,
+    form.q6_teamwork,
+    form.q7_rules_agreement,
+    form.citizenCommunication,
+  ]);
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -105,12 +119,8 @@ export default function ApplicationForm({ onSuccess }) {
         citizenCommunication: form.citizenCommunication.trim(),
       };
 
-      // If interviewer selected a real score, use it; otherwise auto-calculate based on answers
-      const finalScore = form.interviewScore
-        ? `${form.interviewScore} / 10`
-        : `${calculateInterviewScore(payload)} / 10`;
-
-      payload.interviewScore = finalScore;
+      // Set real calculated interview score from 0 to 10
+      payload.interviewScore = `${currentEvaluation.score} / 10`;
 
       const savedApp = saveApplication(payload);
       const telegramResult = await sendApplicationToTelegram(savedApp);
@@ -385,17 +395,44 @@ export default function ApplicationForm({ onSuccess }) {
           />
         </div>
 
-        {/* SECTION 2: 7 INTERVIEW QUESTIONS */}
+        {/* SECTION 2: 8 INTERVIEW QUESTIONS */}
         <div className="rounded-lg border-l-4 border-red-600 bg-red-50 p-4 shadow-sm">
-          <div className="flex items-center gap-2 text-red-700">
-            <HelpCircle className="h-5 w-5" />
-            <h3 className="text-sm font-bold uppercase tracking-wider">
-              ផ្នែកទី ២៖ ៨ សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
-            </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-red-700">
+              <HelpCircle className="h-5 w-5 shrink-0" />
+              <h3 className="text-sm font-bold uppercase tracking-wider">
+                ផ្នែកទី ២៖ ៨ សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
+              </h3>
+            </div>
+
+            {/* Real Live Score Indicator Badge (0 to 10) */}
+            <div className="flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-3 py-1 shadow-xs">
+              <Award className="h-4 w-4 text-amber-500" />
+              <span className="text-xs font-medium text-[#5f6368]">
+                ពិន្ទុជាក់ស្តែង៖
+              </span>
+              <span className="font-mono text-xs font-bold text-red-600">
+                {currentEvaluation.score} / 10
+              </span>
+            </div>
           </div>
-          <p className="mt-1 text-xs text-red-600">
-            សូមឆ្លើយសំណួរខាងក្រោមឱ្យបានក្បោះក្បាយ ដើម្បីឱ្យគណៈកម្មការធ្វើការពិចារណាលើពាក្យសុំរបស់អ្នក។
+          <p className="mt-1.5 text-xs text-red-600">
+            សូមឆ្លើយសំណួរខាងក្រោមឱ្យបានក្បោះក្បាយ — ប្រព័ន្ធនឹងវាយតម្លៃពិន្ទុជាក់ស្តែង (0 ដល់ 10) ដោយស្វ័យប្រវត្តិតាមចម្លើយរបស់អ្នក។
           </p>
+
+          {/* Progress Bar of Real Score */}
+          <div className="mt-3">
+            <div className="flex justify-between text-[11px] font-semibold text-[#5f6368]">
+              <span>កម្រិតពិន្ទុឆ្លើយសរុប (Live Score Progress)</span>
+              <span className="text-red-600">{currentEvaluation.score * 10}%</span>
+            </div>
+            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-red-100">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 to-red-600 transition-all duration-300"
+                style={{ width: `${Math.max(5, currentEvaluation.score * 10)}%` }}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Q1 */}
