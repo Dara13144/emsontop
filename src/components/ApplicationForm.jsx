@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, HelpCircle, Loader2, RotateCcw, Send } from 
 import EmsBanner from './EmsBanner';
 import { saveApplication } from '../utils/storage';
 import { sendApplicationToTelegram } from '../utils/telegram';
+import { calculateInterviewScore } from '../utils/scoring';
 
 const INITIAL_FORM = {
   nameAndId: '',
@@ -84,7 +85,7 @@ export default function ApplicationForm({ onSuccess }) {
     setSubmitError('');
 
     try {
-      const savedApp = saveApplication({
+      const payload = {
         nameAndId: form.nameAndId.trim(),
         gender: form.gender,
         age: form.age.trim(),
@@ -102,9 +103,13 @@ export default function ApplicationForm({ onSuccess }) {
         q7_rules_agreement: form.q7_rules_agreement.trim(),
         interviewerName: form.interviewerName.trim(),
         citizenCommunication: form.citizenCommunication.trim(),
-        interviewScore: '____ / 10',
-      });
+      };
 
+      // Automatically evaluate and calculate interview score from 1 to 10
+      const autoScore = calculateInterviewScore(payload);
+      payload.interviewScore = `${autoScore} / 10`;
+
+      const savedApp = saveApplication(payload);
       const telegramResult = await sendApplicationToTelegram(savedApp);
 
       setForm(INITIAL_FORM);
