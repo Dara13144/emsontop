@@ -76,6 +76,23 @@ export default function InterviewQuestions({ onGoToForm }) {
 
       {/* Questions List */}
       <div className="space-y-3.5">
+        {/* Voice/Mic Clarity requirement box */}
+        <div className="rounded-xl border border-red-200 bg-red-50/50 p-4 shadow-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-600 text-white text-xs font-bold">
+              🎙️
+            </span>
+            <div>
+              <h4 className="text-sm font-semibold text-[#202124]">
+                លក្ខខណ្ឌសំឡេង / បំពង់ក (Mic Clarity)
+              </h4>
+              <p className="text-xs text-[#5f6368]">
+                បេក្ខជនត្រូវមានបំពង់ក ឬកម្រិតសំឡេងនិយាយក្នុងវិទ្យុទាក់ទង៖ <strong className="text-emerald-700">ច្បាស់</strong> (ដើម្បីងាយស្រួលទាក់ទងពេលចុះជួយសង្គ្រោះ)
+              </p>
+            </div>
+          </div>
+        </div>
+
         {QUESTIONS.map((q) => {
           const Icon = q.icon;
           return (
