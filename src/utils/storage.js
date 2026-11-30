@@ -97,6 +97,7 @@ export function exportApplicationsToCSV(applications) {
     'Q6 Teamwork',
     'Q7 Rules Agreement',
     'Interviewer / សម្ភាសន៍ដោយណាគេ',
+    'Citizen Communication / ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង',
     'Status',
     'Submitted At',
   ];
@@ -127,6 +128,7 @@ export function exportApplicationsToCSV(applications) {
     app.q6_teamwork || '-',
     app.q7_rules_agreement || '-',
     app.interviewerName || '-',
+    app.citizenCommunication || '-',
     app.status,
     app.submittedAt,
   ]);

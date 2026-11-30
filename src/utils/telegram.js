@@ -14,6 +14,7 @@ export function formatTelegramMessage(app) {
     app.q6_teamwork ? `6️⃣ **សំណួរទី ៦៖ ច្បាប់ពេទ្យ/ការដាក់ Bill (៣ ចំណុច):**\n${app.q6_teamwork}` : '',
     app.q7_rules_agreement ? `7️⃣ **សំណួរទី ៧៖ ការគោរពនិងឱ្យតម្លៃថ្នាក់លើ (ត្រូវ ឬ ខុស):**\n${app.q7_rules_agreement}` : '',
     app.interviewerName ? `✍️ **សម្ភាសន៍ដោយណាគេ:**\n${app.interviewerName}` : '',
+    app.citizenCommunication ? `🗣️ **ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង:**\n${app.citizenCommunication}` : '',
   ]
     .filter(Boolean)
     .join('\n\n');
