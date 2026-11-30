@@ -371,10 +371,10 @@ export default function ApplicationForm({ onSuccess }) {
         {/* Q2 */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ២៖ តើអ្នកធ្លាប់មានបទពិសោធន៍ក្នុងការងារសង្គ្រោះបន្ទាន់ (EMS) ក្នុងក្រុងពីមុនមកដែរឬទេ?
+            សំណួរទី ២៖ តើ Roleplay មានន័យដូចម្តេច?
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (បើធ្លាប់ សូមបញ្ជាក់ពីតួនាទី បើមិនធ្លាប់ តើអ្នកមានឆន្ទៈរៀនសូត្រកម្រិតណា?)
+            (សូមពន្យល់ពីការយល់ដឹងរបស់អ្នកអំពីពាក្យថា Roleplay ក្នុងសង្គម FiveM / ហ្គេម)
           </p>
           <textarea
             rows="3"
@@ -389,10 +389,10 @@ export default function ApplicationForm({ onSuccess }) {
         {/* Q3 */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៣៖ នៅពេលដែលអ្នកចុះទៅកន្លែងកើតហេតុគ្រោះថ្នាក់ ឬមានការបាញ់ប្រហារ តើអ្វីជាអាទិភាពដំបូងរបស់អ្នក?
+            សំណួរទី ៣៖ ចូររៀបរាប់ពាក្យបច្ចេកទេសក្នុង Roleplay ឱ្យបាន ៥ ឡើងទៅ
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ការគ្រប់គ្រងស្ថានភាពកន្លែងកើតហេតុ និងសុវត្ថិភាពផ្ទាល់ខ្លួន)
+            (ឧទាហរណ៍៖ IC, OOC, RDM, VDM, Fail RP, Metagaming, Fear RP, Powergaming...)
           </p>
           <textarea
             rows="3"

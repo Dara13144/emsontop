@@ -111,8 +111,8 @@ export default function ApplicationDetails({
             <div className="mt-3 space-y-3">
               {[
                 { title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ', ans: application.q1_reason },
-                { title: '២. បទពិសោធន៍ក្នុងការងារសង្គ្រោះបន្ទាន់', ans: application.q2_experience },
-                { title: '៣. អាទិភាពដំបូងនៅកន្លែងកើតហេតុ', ans: application.q3_scene_safety },
+                { title: 'សំណួរទី ២៖ តើ Roleplay មានន័យដូចម្តេច?', ans: application.q2_experience },
+                { title: 'សំណួរទី ៣៖ ចូររៀបរាប់ពាក្យបច្ចេកទេសក្នុង Roleplay ឱ្យបាន ៥ ឡើងទៅ', ans: application.q3_scene_safety },
                 { title: '៤. ដំណោះស្រាយនៅពេលមានជម្លោះ ឬការខឹងសម្បារ', ans: application.q4_conflict },
                 { title: '៥. ការបែងចែកពេលវេលា និងការគោរពវេនការងារ', ans: application.q5_time_commitment },
                 { title: '៦. ការយល់ឃើញលើការងារជាក្រុម និងការគោរពបទបញ្ជា', ans: application.q6_teamwork },

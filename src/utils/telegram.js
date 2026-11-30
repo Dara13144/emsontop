@@ -7,8 +7,8 @@ import { getTelegramConfig } from './storage';
 export function formatTelegramMessage(app) {
   const qSection = [
     app.q1_reason ? `1️⃣ **សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ:**\n${app.q1_reason}` : '',
-    app.q2_experience ? `2️⃣ **បទពិសោធន៍ពីមុន:**\n${app.q2_experience}` : '',
-    app.q3_scene_safety ? `3️⃣ **អាទិភាពកន្លែងកើតហេតុ:**\n${app.q3_scene_safety}` : '',
+    app.q2_experience ? `2️⃣ **សំណួរទី ២៖ អត្ថន័យនៃ Roleplay:**\n${app.q2_experience}` : '',
+    app.q3_scene_safety ? `3️⃣ **សំណួរទី ៣៖ ពាក្យបច្ចេកទេសក្នុង Roleplay (៥ ឡើងទៅ):**\n${app.q3_scene_safety}` : '',
     app.q4_conflict ? `4️⃣ **ការដោះស្រាយជម្លោះ:**\n${app.q4_conflict}` : '',
     app.q5_time_commitment ? `5️⃣ **ការបែងចែកពេលវេលា/Shift:**\n${app.q5_time_commitment}` : '',
     app.q6_teamwork ? `6️⃣ **ការងារជាក្រុម/គោរពបញ្ជា:**\n${app.q6_teamwork}` : '',
