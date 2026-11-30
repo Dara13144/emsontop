@@ -6,7 +6,7 @@ import { getTelegramConfig } from './storage';
  */
 export function formatTelegramMessage(app) {
   const qSection = [
-    app.q1_reason ? `1️⃣ **មូលហេតុចង់ចូល EMS:**\n${app.q1_reason}` : '',
+    app.q1_reason ? `1️⃣ **សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ:**\n${app.q1_reason}` : '',
     app.q2_experience ? `2️⃣ **បទពិសោធន៍ពីមុន:**\n${app.q2_experience}` : '',
     app.q3_scene_safety ? `3️⃣ **អាទិភាពកន្លែងកើតហេតុ:**\n${app.q3_scene_safety}` : '',
     app.q4_conflict ? `4️⃣ **ការដោះស្រាយជម្លោះ:**\n${app.q4_conflict}` : '',

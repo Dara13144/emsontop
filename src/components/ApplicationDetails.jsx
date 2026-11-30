@@ -110,7 +110,7 @@ export default function ApplicationDetails({
             </h3>
             <div className="mt-3 space-y-3">
               {[
-                { title: '១. មូលហេតុចង់ចូលបម្រើការងារក្នុង EMS', ans: application.q1_reason },
+                { title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ', ans: application.q1_reason },
                 { title: '២. បទពិសោធន៍ក្នុងការងារសង្គ្រោះបន្ទាន់', ans: application.q2_experience },
                 { title: '៣. អាទិភាពដំបូងនៅកន្លែងកើតហេតុ', ans: application.q3_scene_safety },
                 { title: '៤. ដំណោះស្រាយនៅពេលមានជម្លោះ ឬការខឹងសម្បារ', ans: application.q4_conflict },

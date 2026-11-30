@@ -353,7 +353,7 @@ export default function ApplicationForm({ onSuccess }) {
         {/* Q1 */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ១៖ មូលហេតុអ្វីបានជាអ្នកចង់ចូលរួមបម្រើការងារក្នុងអង្គភាព EMS?
+            សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
             (ហេតុអ្វីបានជាអ្នកជ្រើសរើសការងារជាគ្រូពេទ្យសង្គ្រោះបន្ទាន់?)

@@ -4,7 +4,7 @@ import { HelpCircle, CheckCircle, AlertTriangle, ShieldCheck, HeartPulse, Clock,
 const QUESTIONS = [
   {
     id: 1,
-    title: '១. មូលហេតុអ្វីបានជាអ្នកចង់ចូលរួមបម្រើការងារក្នុងអង្គភាព EMS?',
+    title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ',
     purpose: 'ស្វែងយល់ពីគោលបំណង និងឆន្ទៈពិតប្រាកដរបស់បេក្ខជន។',
     tip: 'ឆ្លើយដោយភាពស្មោះត្រង់ បង្ហាញពីចំណង់ចំណូលចិត្តក្នុងការជួយសង្គ្រោះអ្នកដទៃ និងការលះបង់ពេលវេលា។',
     icon: HeartPulse,
