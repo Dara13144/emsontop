@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import {
   Ambulance,
   ClipboardList,
+  HelpCircle,
 } from 'lucide-react';
 import ApplicationForm from './components/ApplicationForm';
 import SuccessPage from './components/SuccessPage';
 import AdminDashboard from './components/AdminDashboard';
 import ApplicationDetails from './components/ApplicationDetails';
 import TelegramSettings from './components/TelegramSettings';
+import InterviewQuestions from './components/InterviewQuestions';
 import {
   deleteApplication,
   getApplications,
@@ -40,6 +42,7 @@ export default function App() {
 
   const navItems = [
     { id: 'form', label: 'Application Form', icon: ClipboardList },
+    { id: 'questions', label: '៧សំនួរក្នុងការសម្ភាសន៍', icon: HelpCircle },
   ];
 
   return (
@@ -90,6 +93,10 @@ export default function App() {
       {/* Main Content */}
       <main className="px-4 pt-6">
         {page === 'form' && <ApplicationForm onSuccess={handleFormSuccess} />}
+
+        {page === 'questions' && (
+          <InterviewQuestions onGoToForm={() => setPage('form')} />
+        )}
 
         {page === 'success' && (
           <SuccessPage
