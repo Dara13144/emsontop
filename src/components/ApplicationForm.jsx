@@ -7,6 +7,7 @@ import { sendApplicationToTelegram } from '../utils/telegram';
 const INITIAL_FORM = {
   nameAndId: '',
   gender: '',
+  voiceClarity: '',
   age: '',
   gangInfo: '',
   playTime: '',
@@ -83,6 +84,7 @@ export default function ApplicationForm({ onSuccess }) {
       const savedApp = saveApplication({
         nameAndId: form.nameAndId.trim(),
         gender: form.gender,
+        voiceClarity: form.voiceClarity,
         age: form.age.trim(),
         gangInfo: form.gangInfo.trim(),
         playTime: form.playTime,
@@ -216,6 +218,38 @@ export default function ApplicationForm({ onSuccess }) {
               {errors.gender}
             </p>
           )}
+        </div>
+
+        {/* Voice Clarity / បំពង់ក */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            បំពង់ក (Voice / Mic Quality)
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            កម្រិតសំឡេង និងមីក្រូហ្វូនរបស់អ្នកក្នុងការ Roleplay
+          </p>
+          <div className="mt-4 space-y-3">
+            {[
+              { value: 'ច្បាស់', label: 'ច្បាស់' },
+              { value: 'មិនច្បាស់', label: 'មិន ច្បាស់' },
+            ].map((opt) => (
+              <label
+                key={opt.value}
+                className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]"
+              >
+                <input
+                  type="radio"
+                  name="voiceClarity"
+                  value={opt.value}
+                  checked={form.voiceClarity === opt.value}
+                  onChange={(e) => handleChange('voiceClarity', e.target.value)}
+                  disabled={isSubmitting}
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>{opt.label}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
         {/* 3. Age (Required) */}

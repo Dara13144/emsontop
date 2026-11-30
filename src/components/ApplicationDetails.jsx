@@ -60,6 +60,13 @@ export default function ApplicationDetails({
             </div>
 
             <div className="rounded-lg bg-gray-50 p-3.5">
+              <dt className="text-xs text-[#5f6368]">បំពង់ក (Voice Clarity)</dt>
+              <dd className="mt-1 font-medium text-[#202124]">
+                {application.voiceClarity || 'N/A'}
+              </dd>
+            </div>
+
+            <div className="rounded-lg bg-gray-50 p-3.5">
               <dt className="text-xs text-[#5f6368]">Age</dt>
               <dd className="mt-1 font-medium text-[#202124]">
                 {application.age}

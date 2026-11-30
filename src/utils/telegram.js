@@ -25,6 +25,8 @@ export function formatTelegramMessage(app) {
 
 ⚧ Gender: ${app.gender}
 
+🎙️ បំពង់ក: ${app.voiceClarity || 'N/A'}
+
 🎂 Age: ${app.age}
 
 🔰 Gang Name / ID / Position: ${app.gangInfo || 'N/A'}
