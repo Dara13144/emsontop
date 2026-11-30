@@ -29,6 +29,8 @@ export function formatTelegramMessage(app) {
 
 🎙️ បំពង់ក: ${app.throatClarity || 'N/A'}
 
+📋 សម្ភាសន៍ដោយ: ${app.interviewer || 'N/A'}
+
 🔰 Gang Name / ID / Position: ${app.gangInfo || 'N/A'}
 
 ⏰ Play Time: ${app.playTime || 'N/A'}

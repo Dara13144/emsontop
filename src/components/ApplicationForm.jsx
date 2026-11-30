@@ -9,6 +9,7 @@ const INITIAL_FORM = {
   gender: '',
   age: '',
   throatClarity: '',
+  interviewer: '',
   gangInfo: '',
   playTime: '',
   workShift: '',
@@ -86,6 +87,7 @@ export default function ApplicationForm({ onSuccess }) {
         gender: form.gender,
         age: form.age.trim(),
         throatClarity: form.throatClarity,
+        interviewer: form.interviewer.trim(),
         gangInfo: form.gangInfo.trim(),
         playTime: form.playTime,
         workShift: form.workShift,
@@ -277,6 +279,24 @@ export default function ApplicationForm({ onSuccess }) {
               </label>
             ))}
           </div>
+        </div>
+
+        {/* Interviewer / សម្ភាសន៍ដោយណាគេ */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សម្ភាសន៍ដោយណាគេ? (Interviewer / Panel)
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            ឈ្មោះអ្នកសម្ភាសន៍ ឬគណៈកម្មការដែលបានកោះហៅសម្ភាសន៍ (បើមាន)
+          </p>
+          <input
+            type="text"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក (ឧ. EMS Director / Leader)"
+            value={form.interviewer}
+            onChange={(e) => handleChange('interviewer', e.target.value)}
+            disabled={isSubmitting}
+          />
         </div>
 
         {/* 4. Gang Name / Gang ID / Position */}

@@ -76,6 +76,23 @@ export default function InterviewQuestions({ onGoToForm }) {
 
       {/* Questions List */}
       <div className="space-y-3.5">
+        {/* Interviewer Info Card */}
+        <div className="rounded-xl border border-red-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <h4 className="text-sm font-semibold text-[#202124]">
+                - សម្ភាសន៍ដោយណាគេ? (Interviewer / Panel)
+              </h4>
+              <p className="mt-0.5 text-xs text-[#5f6368]">
+                ការសម្ភាសន៍ត្រូវបានរៀបចំ និងត្រួតពិនិត្យផ្ទាល់ដោយ៖ <strong className="text-red-600 font-semibold">គណៈកម្មការ និងថ្នាក់ដឹកនាំ EMS (EMS High Command / Director / Senior Interviewer)</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+
         {/* Voice/Mic Clarity requirement box */}
         <div className="rounded-xl border border-red-200 bg-red-50/50 p-4 shadow-xs">
           <div className="flex items-center gap-2.5">
