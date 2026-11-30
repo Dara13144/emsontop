@@ -560,68 +560,6 @@ export default function ApplicationForm({ onSuccess }) {
           />
         </div>
 
-        {/* Real Interview Score / ពិន្ទុក្នុងការសម្ភាសន៍ (1 ដល់ 10) */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <label className="block text-base font-medium text-[#202124]">
-                - ពិន្ទុក្នុងការសម្ភាសន៍ (Interview Score: 1 – 10)
-              </label>
-              <p className="mt-0.5 text-xs text-[#5f6368]">
-                ជ្រើសរើសពិន្ទុផ្ទាល់ជាក់ស្តែងពី 1 ដល់ 10 ឬទុកឱ្យប្រព័ន្ធគណនា Auto
-              </p>
-            </div>
-            {form.interviewScore && (
-              <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-600">
-                {form.interviewScore} / 10
-              </span>
-            )}
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((score) => {
-              const selected = form.interviewScore === String(score);
-              return (
-                <button
-                  key={score}
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() =>
-                    handleChange(
-                      'interviewScore',
-                      selected ? '' : String(score)
-                    )
-                  }
-                  className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg border text-sm font-bold transition ${
-                    selected
-                      ? 'border-[#ff0000] bg-[#ff0000] text-white shadow-md ring-2 ring-red-300'
-                      : 'border-[#dadce0] bg-white text-[#202124] hover:border-red-400 hover:bg-red-50'
-                  }`}
-                >
-                  {score}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-3 flex items-center justify-between text-xs">
-            <span className="text-[#5f6368]">
-              {form.interviewScore
-                ? `✓ ពិន្ទុជាក់ស្តែងដែលបានជ្រើសរើស៖ ${form.interviewScore} / 10`
-                : '💡 (ប្រសិនបើមិនបានចុចរើសទេ ប្រព័ន្ធនឹង Auto គណនាពិន្ទុតាមចម្លើយទាំង ៨ ដោយស្វ័យប្រវត្តិ)'}
-            </span>
-            {form.interviewScore && (
-              <button
-                type="button"
-                onClick={() => handleChange('interviewScore', '')}
-                className="text-xs text-red-600 hover:underline"
-              >
-                សម្អាត (Auto Mode)
-              </button>
-            )}
-          </div>
-        </div>
-
         {/* Form Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <button
