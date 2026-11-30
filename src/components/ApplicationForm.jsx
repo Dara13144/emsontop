@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, RotateCcw, Send } from 'lucide-react';
+import { AlertCircle, CheckCircle2, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
 import EmsBanner from './EmsBanner';
 import { saveApplication } from '../utils/storage';
 import { sendApplicationToTelegram } from '../utils/telegram';
@@ -12,6 +12,13 @@ const INITIAL_FORM = {
   playTime: '',
   workShift: '',
   workSchedule: '',
+  q1_reason: '',
+  q2_experience: '',
+  q3_scene_safety: '',
+  q4_conflict: '',
+  q5_time_commitment: '',
+  q6_teamwork: '',
+  q7_rules_agreement: '',
 };
 
 const PLAY_TIME_OPTIONS = ['1–2h', '2–3h', '3–4h', '4–5h', '5–6h'];
@@ -81,6 +88,13 @@ export default function ApplicationForm({ onSuccess }) {
         playTime: form.playTime,
         workShift: form.workShift,
         workSchedule: form.workSchedule.trim(),
+        q1_reason: form.q1_reason.trim(),
+        q2_experience: form.q2_experience.trim(),
+        q3_scene_safety: form.q3_scene_safety.trim(),
+        q4_conflict: form.q4_conflict.trim(),
+        q5_time_commitment: form.q5_time_commitment.trim(),
+        q6_teamwork: form.q6_teamwork.trim(),
+        q7_rules_agreement: form.q7_rules_agreement.trim(),
       });
 
       const telegramResult = await sendApplicationToTelegram(savedApp);
@@ -114,7 +128,7 @@ export default function ApplicationForm({ onSuccess }) {
             EMS CV Application Form
           </h2>
           <p className="mt-2 text-sm text-[#5f6368]">
-            សូមបំពេញព័ត៌មានផ្ទាល់ខ្លួនរបស់អ្នកឱ្យបានត្រឹមត្រូវដើម្បីដាក់ពាក្យចូលបម្រើការងារជាមួយក្រុមគ្រូពេទ្យ EMS។
+            សូមបំពេញព័ត៌មានផ្ទាល់ខ្លួន និងឆ្លើយសំណួរសម្ភាសន៍របស់អ្នកឱ្យបានត្រឹមត្រូវដើម្បីដាក់ពាក្យចូលបម្រើការងារជាមួយក្រុមគ្រូពេទ្យ EMS។
           </p>
           <div className="mt-4 border-t border-[#dadce0] pt-3 text-xs text-[#d93025]">
             * បង្ហាញថាជាសំណួរដែលត្រូវតែឆ្លើយ (Indicates required question)
@@ -130,6 +144,13 @@ export default function ApplicationForm({ onSuccess }) {
       )}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
+        {/* SECTION 1: PERSONAL INFORMATION */}
+        <div className="rounded-lg border-l-4 border-[#ff0000] bg-white p-4 shadow-sm">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-[#ff0000]">
+            ផ្នែកទី ១៖ ព័ត៌មានផ្ទាល់ខ្លួន (Personal Information)
+          </h3>
+        </div>
+
         {/* 1. Name & ID (Required) */}
         <div
           className={`rounded-lg border bg-white p-6 shadow-sm transition-colors ${
@@ -316,17 +337,156 @@ export default function ApplicationForm({ onSuccess }) {
           />
         </div>
 
+        {/* SECTION 2: 7 INTERVIEW QUESTIONS */}
+        <div className="rounded-lg border-l-4 border-red-600 bg-red-50 p-4 shadow-sm">
+          <div className="flex items-center gap-2 text-red-700">
+            <HelpCircle className="h-5 w-5" />
+            <h3 className="text-sm font-bold uppercase tracking-wider">
+              ផ្នែកទី ២៖ ៧ សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
+            </h3>
+          </div>
+          <p className="mt-1 text-xs text-red-600">
+            សូមឆ្លើយសំណួរខាងក្រោមឱ្យបានក្បោះក្បាយ ដើម្បីឱ្យគណៈកម្មការធ្វើការពិចារណាលើពាក្យសុំរបស់អ្នក។
+          </p>
+        </div>
+
+        {/* Q1 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ១៖ មូលហេតុអ្វីបានជាអ្នកចង់ចូលរួមបម្រើការងារក្នុងអង្គភាព EMS?
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            (ហេតុអ្វីបានជាអ្នកជ្រើសរើសការងារជាគ្រូពេទ្យសង្គ្រោះបន្ទាន់?)
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.q1_reason}
+            onChange={(e) => handleChange('q1_reason', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Q2 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ២៖ តើអ្នកធ្លាប់មានបទពិសោធន៍ក្នុងការងារសង្គ្រោះបន្ទាន់ (EMS) ក្នុងក្រុងពីមុនមកដែរឬទេ?
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            (បើធ្លាប់ សូមបញ្ជាក់ពីតួនាទី បើមិនធ្លាប់ តើអ្នកមានឆន្ទៈរៀនសូត្រកម្រិតណា?)
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.q2_experience}
+            onChange={(e) => handleChange('q2_experience', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Q3 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ៣៖ នៅពេលដែលអ្នកចុះទៅកន្លែងកើតហេតុគ្រោះថ្នាក់ ឬមានការបាញ់ប្រហារ តើអ្វីជាអាទិភាពដំបូងរបស់អ្នក?
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            (ការគ្រប់គ្រងស្ថានភាពកន្លែងកើតហេតុ និងសុវត្ថិភាពផ្ទាល់ខ្លួន)
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.q3_scene_safety}
+            onChange={(e) => handleChange('q3_scene_safety', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Q4 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ៤៖ ប្រសិនបើសមាជិកក្នុងអង្គភាព ឬអ្នកជំងឺមានការខឹងសម្បារ ឬមិនពេញចិត្ត តើអ្នកនឹងដោះស្រាយបែបណា?
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            (របៀបដោះស្រាយជម្លោះ និងការទប់ទល់អារម្មណ៍នៅពេលបម្រើការងារ)
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.q4_conflict}
+            onChange={(e) => handleChange('q4_conflict', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Q5 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ៥៖ តើអ្នកអាចបែងចែកពេលវេលាធ្វើការ និងគោរពតាមវេនការងារ (Shift Duty) បានកម្រិតណា?
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            (ការធានាលើវត្តមាន On-duty និងការគោរពវិន័យម៉ោងពេល)
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.q5_time_commitment}
+            onChange={(e) => handleChange('q5_time_commitment', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Q6 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ៦៖ តើអ្នកយល់យ៉ាងណាចំពោះការធ្វើការជាក្រុម (Teamwork) និងការគោរពបទបញ្ជាពីថ្នាក់ដឹកនាំ?
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            (ស្មារតីសាមគ្គីភាព និងការស្តាប់ការណែនាំពី Senior / High Command)
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.q6_teamwork}
+            onChange={(e) => handleChange('q6_teamwork', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
+        {/* Q7 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ៧៖ ប្រសិនបើអ្នកត្រូវបានជ្រើសរើស តើអ្នកសន្យាថានឹងគោរពតាមច្បាប់ផ្ទៃក្នុងរបស់អង្គភាព EMS ដែរឬទេ?
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            (ការប្តេជ្ញាចិត្តមិនបំពានច្បាប់ និងរក្សាកិត្តិយសរបស់ក្រុមគ្រូពេទ្យ)
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.q7_rules_agreement}
+            onChange={(e) => handleChange('q7_rules_agreement', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
         {/* Form Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 rounded bg-[#ff0000] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#cc0000] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded bg-[#ff0000] px-6 py-2.5 text-sm font-medium text-white shadow transition hover:bg-[#d90000] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Submitting...</span>
+                <span>Submitting... / កំពុងបញ្ជូន...</span>
               </>
             ) : (
               <>
@@ -340,38 +500,40 @@ export default function ApplicationForm({ onSuccess }) {
             type="button"
             onClick={() => setShowClearConfirm(true)}
             disabled={isSubmitting}
-            className="inline-flex items-center gap-1.5 rounded px-3 py-2 text-sm font-medium text-[#ff0000] transition hover:bg-red-100/70"
+            className="inline-flex items-center gap-1.5 text-xs text-[#5f6368] hover:text-[#d93025]"
           >
-            <RotateCcw className="h-4 w-4" />
-            <span>Clear form / លុបទម្រង់</span>
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Clear form / សម្អាតទម្រង់</span>
           </button>
         </div>
       </form>
 
-      {/* Clear Form Confirmation Modal */}
+      {/* Clear Confirmation Modal */}
       {showClearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl animate-fade-in">
-            <h3 className="text-lg font-medium text-[#202124]">
-              Clear form? / លុបទម្រង់?
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl">
+            <h3 className="text-base font-semibold text-[#202124]">
+              Clear form? / សម្អាតទម្រង់?
             </h3>
-            <p className="mt-2 text-sm text-[#5f6368]">
-              This will remove your answers from all questions and cannot be undone.
+            <p className="mt-2 text-xs text-[#5f6368]">
+              This will remove all answers you have entered so far. Are you sure?
+              <br />
+              វានឹងលុបរាល់ចម្លើយទាំងអស់ដែលអ្នកបានបំពេញ។ តើអ្នកប្រាកដទេ?
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(false)}
-                className="rounded px-4 py-2 text-sm font-medium text-[#5f6368] hover:bg-gray-100"
+                className="rounded px-3 py-1.5 text-xs font-medium text-[#5f6368] hover:bg-gray-100"
               >
-                Cancel
+                Cancel / បោះបង់
               </button>
               <button
                 type="button"
                 onClick={handleClearConfirm}
-                className="rounded bg-[#ff0000] px-4 py-2 text-sm font-medium text-white hover:bg-[#cc0000]"
+                className="rounded bg-[#d93025] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#b3261e]"
               >
-                Clear form
+                Clear all / សម្អាតទាំងអស់
               </button>
             </div>
           </div>

@@ -103,6 +103,31 @@ export default function ApplicationDetails({
             </div>
           </dl>
 
+          {/* 7 Questions Answers Section */}
+          <div className="mt-6 border-t border-[#dadce0] pt-5">
+            <h3 className="text-sm font-semibold text-[#202124]">
+              ចម្លើយ ៧ សំនួរក្នុងការសម្ភាសន៍ (Interview Responses)
+            </h3>
+            <div className="mt-3 space-y-3">
+              {[
+                { title: '១. មូលហេតុចង់ចូលបម្រើការងារក្នុង EMS', ans: application.q1_reason },
+                { title: '២. បទពិសោធន៍ក្នុងការងារសង្គ្រោះបន្ទាន់', ans: application.q2_experience },
+                { title: '៣. អាទិភាពដំបូងនៅកន្លែងកើតហេតុ', ans: application.q3_scene_safety },
+                { title: '៤. ដំណោះស្រាយនៅពេលមានជម្លោះ ឬការខឹងសម្បារ', ans: application.q4_conflict },
+                { title: '៥. ការបែងចែកពេលវេលា និងការគោរពវេនការងារ', ans: application.q5_time_commitment },
+                { title: '៦. ការយល់ឃើញលើការងារជាក្រុម និងការគោរពបទបញ្ជា', ans: application.q6_teamwork },
+                { title: '៧. ការសន្យាគោរពតាមច្បាប់ផ្ទៃក្នុង EMS', ans: application.q7_rules_agreement },
+              ].map((item, idx) => (
+                <div key={idx} className="rounded-lg border border-gray-100 bg-gray-50 p-3.5 text-xs">
+                  <p className="font-semibold text-[#202124]">{item.title}</p>
+                  <p className="mt-1 text-[#5f6368] whitespace-pre-wrap">
+                    {item.ans ? item.ans : <span className="italic text-gray-400">គ្មានចម្លើយ (No answer)</span>}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="mt-6">
             <h3 className="text-xs font-semibold tracking-wider text-[#5f6368] uppercase">
               Telegram Message Payload Preview

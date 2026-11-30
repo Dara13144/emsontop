@@ -1,9 +1,22 @@
 import { getTelegramConfig } from './storage';
 
 /**
- * Formats the application data into the exact Telegram notification format.
+ * Formats the application data into the Telegram notification format,
+ * including both basic information and the 7 interview question answers.
  */
 export function formatTelegramMessage(app) {
+  const qSection = [
+    app.q1_reason ? `1️⃣ **មូលហេតុចង់ចូល EMS:**\n${app.q1_reason}` : '',
+    app.q2_experience ? `2️⃣ **បទពិសោធន៍ពីមុន:**\n${app.q2_experience}` : '',
+    app.q3_scene_safety ? `3️⃣ **អាទិភាពកន្លែងកើតហេតុ:**\n${app.q3_scene_safety}` : '',
+    app.q4_conflict ? `4️⃣ **ការដោះស្រាយជម្លោះ:**\n${app.q4_conflict}` : '',
+    app.q5_time_commitment ? `5️⃣ **ការបែងចែកពេលវេលា/Shift:**\n${app.q5_time_commitment}` : '',
+    app.q6_teamwork ? `6️⃣ **ការងារជាក្រុម/គោរពបញ្ជា:**\n${app.q6_teamwork}` : '',
+    app.q7_rules_agreement ? `7️⃣ **ការសន្យាគោរពច្បាប់:**\n${app.q7_rules_agreement}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
   return `🚑 **NEW EMS CV APPLICATION**
 
 ━━━━━━━━━━━━━━━━━━
@@ -22,6 +35,7 @@ export function formatTelegramMessage(app) {
 
 📅 Available Working Hours: ${app.workSchedule || 'N/A'}
 
+${qSection ? `━━━━━━━━━━━━━━━━━━\n\n📋 **ចម្លើយ ៧ សំនួរសម្ភាសន៍:**\n\n${qSection}\n` : ''}
 ━━━━━━━━━━━━━━━━━━
 
 📌 Status: NEW APPLICATION
@@ -59,18 +73,18 @@ export async function sendApplicationToTelegram(application) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        chatId: config.TELEGRAM_CHAT_ID || undefined,
         message,
-        application,
+        chatId: config.TELEGRAM_CHAT_ID,
       }),
     });
 
-    if (!response.ok) {
-      const errorText = await response.text().catch(() => '');
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
       return {
         delivered: false,
         mode: 'error',
-        reason: `Telegram endpoint returned HTTP ${response.status}${errorText ? `: ${errorText}` : ''}`,
+        reason: data.error || `Telegram endpoint returned HTTP ${response.status}`,
         previewMessage: message,
       };
     }
@@ -78,14 +92,14 @@ export async function sendApplicationToTelegram(application) {
     return {
       delivered: true,
       mode: 'live',
-      reason: 'Successfully delivered to Telegram via secure backend endpoint.',
-      previewMessage: message,
+      deliveredTo: data.deliveredTo,
+      count: data.count,
     };
   } catch (err) {
     return {
       delivered: false,
       mode: 'error',
-      reason: `Network error contacting Telegram endpoint: ${err.message}`,
+      reason: `Network error reaching Telegram endpoint: ${err.message}`,
       previewMessage: message,
     };
   }
