@@ -15,6 +15,7 @@ export function formatTelegramMessage(app) {
     app.q7_rules_agreement ? `7️⃣ **សំណួរទី ៧៖ ការគោរពនិងឱ្យតម្លៃថ្នាក់លើ (ត្រូវ ឬ ខុស):**\n${app.q7_rules_agreement}` : '',
     app.citizenCommunication ? `8️⃣ **សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង:**\n${app.citizenCommunication}` : '',
     app.interviewerName ? `✍️ **សម្ភាសន៍ដោយណាគេ:**\n${app.interviewerName}` : '',
+    app.interviewScore ? `⭐ **ពិន្ទុក្នុងការសម្ភាសន៍:**\n${app.interviewScore} / 10` : '',
   ]
     .filter(Boolean)
     .join('\n\n');

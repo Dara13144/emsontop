@@ -98,6 +98,7 @@ export function exportApplicationsToCSV(applications) {
     'Q7 Rules Agreement',
     'Q8 Citizen Communication',
     'Interviewer / សម្ភាសន៍ដោយណាគេ',
+    'Interview Score / ពិន្ទុក្នុងការសម្ភាសន៍',
     'Status',
     'Submitted At',
   ];
@@ -129,6 +130,7 @@ export function exportApplicationsToCSV(applications) {
     app.q7_rules_agreement || '-',
     app.citizenCommunication || '-',
     app.interviewerName || '-',
+    app.interviewScore ? `${app.interviewScore}/10` : '-',
     app.status,
     app.submittedAt,
   ]);

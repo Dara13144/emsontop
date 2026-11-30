@@ -126,6 +126,7 @@ export default function ApplicationDetails({
                 { title: 'សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ត្រូវ ឬ ខុស?', ans: application.q7_rules_agreement },
                 { title: 'សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)', ans: application.citizenCommunication },
                 { title: '- សម្ភាសន៍ដោយណាគេ (Interviewer)', ans: application.interviewerName },
+                { title: '- ពិន្ទុក្នុងការសម្ភាសន៍ (Interview Score)', ans: application.interviewScore ? `${application.interviewScore} / 10` : null },
               ].map((item, idx) => (
                 <div key={idx} className="rounded-lg border border-gray-100 bg-gray-50 p-3.5 text-xs">
                   <p className="font-semibold text-[#202124]">{item.title}</p>
