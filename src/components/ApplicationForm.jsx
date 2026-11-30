@@ -380,7 +380,7 @@ export default function ApplicationForm({ onSuccess }) {
           <div className="flex items-center gap-2 text-red-700">
             <HelpCircle className="h-5 w-5" />
             <h3 className="text-sm font-bold uppercase tracking-wider">
-              ផ្នែកទី ២៖ ៧ សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
+              ផ្នែកទី ២៖ ៨ សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
             </h3>
           </div>
           <p className="mt-1 text-xs text-red-600">
@@ -514,6 +514,24 @@ export default function ApplicationForm({ onSuccess }) {
           />
         </div>
 
+        {/* Q8 */}
+        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+          <label className="block text-base font-medium text-[#202124]">
+            សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)
+          </label>
+          <p className="mt-0.5 text-xs text-[#5f6368]">
+            សុជីវធម៌ ពាក្យសំដីគួរសម ការគោរព និងឥរិយាបថពេលទាក់ទងជាមួយប្រជាជនក្នុងក្រុង
+          </p>
+          <textarea
+            rows="3"
+            className="gf-input mt-4"
+            placeholder="Your answer / ចម្លើយរបស់អ្នក"
+            value={form.citizenCommunication}
+            onChange={(e) => handleChange('citizenCommunication', e.target.value)}
+            disabled={isSubmitting}
+          />
+        </div>
+
         {/* Interviewer Name / សម្ភាសន៍ដោយណាគេ */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
@@ -528,24 +546,6 @@ export default function ApplicationForm({ onSuccess }) {
             placeholder="Your answer / ចម្លើយរបស់អ្នក"
             value={form.interviewerName}
             onChange={(e) => handleChange('interviewerName', e.target.value)}
-            disabled={isSubmitting}
-          />
-        </div>
-
-        {/* Citizen Communication / ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            - ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            សុជីវធម៌ ពាក្យសំដីគួរសម ការគោរព និងឥរិយាបថពេលទាក់ទងជាមួយប្រជាជនក្នុងក្រុង
-          </p>
-          <textarea
-            rows="3"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.citizenCommunication}
-            onChange={(e) => handleChange('citizenCommunication', e.target.value)}
             disabled={isSubmitting}
           />
         </div>

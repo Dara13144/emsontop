@@ -110,10 +110,10 @@ export default function ApplicationDetails({
             </div>
           </dl>
 
-          {/* 7 Questions Answers Section */}
+          {/* 8 Questions Answers Section */}
           <div className="mt-6 border-t border-[#dadce0] pt-5">
             <h3 className="text-sm font-semibold text-[#202124]">
-              ចម្លើយ ៧ សំនួរក្នុងការសម្ភាសន៍ (Interview Responses)
+              ចម្លើយ ៨ សំនួរក្នុងការសម្ភាសន៍ (Interview Responses)
             </h3>
             <div className="mt-3 space-y-3">
               {[
@@ -124,8 +124,8 @@ export default function ApplicationDetails({
                 { title: 'សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ', ans: application.q5_time_commitment },
                 { title: 'សំណួរទី ៦៖ តើធ្លាប់បានដឹងអំពីច្បាប់ពេទ្យ ឬការដាក់ Bill ដែរទេ? (៣ ចំណុច)', ans: application.q6_teamwork },
                 { title: 'សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ត្រូវ ឬ ខុស?', ans: application.q7_rules_agreement },
+                { title: 'សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)', ans: application.citizenCommunication },
                 { title: '- សម្ភាសន៍ដោយណាគេ (Interviewer)', ans: application.interviewerName },
-                { title: '- ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)', ans: application.citizenCommunication },
               ].map((item, idx) => (
                 <div key={idx} className="rounded-lg border border-gray-100 bg-gray-50 p-3.5 text-xs">
                   <p className="font-semibold text-[#202124]">{item.title}</p>

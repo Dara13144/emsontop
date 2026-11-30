@@ -42,7 +42,7 @@ export default function App() {
 
   const navItems = [
     { id: 'form', label: 'Application Form', icon: ClipboardList },
-    { id: 'questions', label: '៧សំនួរក្នុងការសម្ភាសន៍', icon: HelpCircle },
+    { id: 'questions', label: '៨សំនួរក្នុងការសម្ភាសន៍', icon: HelpCircle },
   ];
 
   return (

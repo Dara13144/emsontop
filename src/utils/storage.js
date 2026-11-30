@@ -96,8 +96,8 @@ export function exportApplicationsToCSV(applications) {
     'Q5 Time Commitment',
     'Q6 Teamwork',
     'Q7 Rules Agreement',
+    'Q8 Citizen Communication',
     'Interviewer / សម្ភាសន៍ដោយណាគេ',
-    'Citizen Communication / ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង',
     'Status',
     'Submitted At',
   ];
@@ -127,8 +127,8 @@ export function exportApplicationsToCSV(applications) {
     app.q5_time_commitment || '-',
     app.q6_teamwork || '-',
     app.q7_rules_agreement || '-',
-    app.interviewerName || '-',
     app.citizenCommunication || '-',
+    app.interviewerName || '-',
     app.status,
     app.submittedAt,
   ]);
