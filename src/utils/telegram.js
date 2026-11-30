@@ -12,7 +12,7 @@ export function formatTelegramMessage(app) {
     app.q4_conflict ? `4️⃣ **សំណួរទី ៤៖ រវាងស្ថាប័នរដ្ឋ និង Gang:**\n${app.q4_conflict}` : '',
     app.q5_time_commitment ? `5️⃣ **សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ:**\n${app.q5_time_commitment}` : '',
     app.q6_teamwork ? `6️⃣ **សំណួរទី ៦៖ ច្បាប់ពេទ្យ/ការដាក់ Bill (៣ ចំណុច):**\n${app.q6_teamwork}` : '',
-    app.q7_rules_agreement ? `7️⃣ **ការសន្យាគោរពច្បាប់:**\n${app.q7_rules_agreement}` : '',
+    app.q7_rules_agreement ? `7️⃣ **សំណួរទី ៧៖ ការគោរពនិងឱ្យតម្លៃថ្នាក់លើ (ត្រូវ ឬ ខុស):**\n${app.q7_rules_agreement}` : '',
   ]
     .filter(Boolean)
     .join('\n\n');

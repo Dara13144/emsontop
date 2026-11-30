@@ -461,10 +461,10 @@ export default function ApplicationForm({ onSuccess }) {
         {/* Q7 */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៧៖ ប្រសិនបើអ្នកត្រូវបានជ្រើសរើស តើអ្នកសន្យាថានឹងគោរពតាមច្បាប់ផ្ទៃក្នុងរបស់អង្គភាព EMS ដែរឬទេ?
+            សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ឧ.(មេ ឬ អ្នកដែលមានតំណែងធំជាងយើង) ត្រូវ ឬ ខុស?
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ការប្តេជ្ញាចិត្តមិនបំពានច្បាប់ និងរក្សាកិត្តិយសរបស់ក្រុមគ្រូពេទ្យ)
+            (សូមបញ្ជាក់ថា ត្រូវ ឬ ខុស រួមទាំងមូលហេតុ និងទស្សនៈផ្ទាល់ខ្លួនរបស់អ្នក)
           </p>
           <textarea
             rows="3"
