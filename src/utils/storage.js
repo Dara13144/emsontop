@@ -2,7 +2,9 @@ const APPLICATIONS_KEY = 'ems_applications_v1';
 const TELEGRAM_CONFIG_KEY = 'ems_telegram_config_v1';
 
 export const DEFAULT_TELEGRAM_CONFIG = {
-  TELEGRAM_API_ENDPOINT: 'https://emsbackend-8h0c.onrender.com/api/send-telegram',
+  TELEGRAM_API_ENDPOINT:
+    import.meta.env.VITE_TELEGRAM_API_ENDPOINT ||
+    'https://emsontop-backend.onrender.com/api/send-telegram',
   TELEGRAM_CHAT_ID: '8361673413,-1005911764205',
   // Never store or expose TELEGRAM_BOT_TOKEN in frontend JavaScript.
   // Backend proxy at TELEGRAM_API_ENDPOINT holds the bot token securely.
@@ -55,8 +57,12 @@ export function getTelegramConfig() {
     const raw = localStorage.getItem(TELEGRAM_CONFIG_KEY);
     if (!raw) return DEFAULT_TELEGRAM_CONFIG;
     const parsed = JSON.parse(raw);
-    // If the stored endpoint is local or unset, update to the production Render endpoint
-    if (!parsed.TELEGRAM_API_ENDPOINT || parsed.TELEGRAM_API_ENDPOINT === '/api/send-telegram') {
+    // Migrate legacy or local endpoints automatically to the active production Render endpoint
+    if (
+      !parsed.TELEGRAM_API_ENDPOINT ||
+      parsed.TELEGRAM_API_ENDPOINT === '/api/send-telegram' ||
+      parsed.TELEGRAM_API_ENDPOINT === 'https://emsbackend-8h0c.onrender.com/api/send-telegram'
+    ) {
       parsed.TELEGRAM_API_ENDPOINT = DEFAULT_TELEGRAM_CONFIG.TELEGRAM_API_ENDPOINT;
     }
     return { ...DEFAULT_TELEGRAM_CONFIG, ...parsed };
