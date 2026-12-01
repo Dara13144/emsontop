@@ -616,10 +616,10 @@ export default function ApplicationForm({ onSuccess }) {
           </div>
         </div>
 
-        {/* Interviewer Name / សម្ភាសន៍ដោយណាគេ */}
+        {/* Interviewer Name / សម្ភាសន៍ដោយ */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            - សម្ភាសន៍ដោយណាគេ (Interviewer Name / ID)
+            - សម្ភាសន៍ដោយ (Interviewer Name / ID)
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
             ឈ្មោះ ឬ អត្តលេខរបស់អ្នកសម្ភាសន៍ / គណៈកម្មការ

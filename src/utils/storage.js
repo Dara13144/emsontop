@@ -97,7 +97,7 @@ export function exportApplicationsToCSV(applications) {
     'Q6 Teamwork',
     'Q7 Rules Agreement',
     'Q8 Citizen Communication',
-    'Interviewer / សម្ភាសន៍ដោយណាគេ',
+    'Interviewer / សម្ភាសន៍ដោយ',
     'Interview Score / ពិន្ទុក្នុងការសម្ភាសន៍',
     'Status',
     'Submitted At',
