@@ -101,7 +101,7 @@ export default function InterviewQuestions({ onGoToForm }) {
                 លក្ខខណ្ឌសំឡេង / បំពង់ក (Mic Clarity)
               </h4>
               <p className="text-xs text-[#5f6368]">
-                បេក្ខជនត្រូវមានបំពង់ក ឬកម្រិតសំឡេងនិយាយក្នុងវិទ្យុទាក់ទង៖ <strong className="text-emerald-700">ច្បាស់ខ្លាំង / ច្បាស់</strong> ឬ <strong className="text-amber-600">ច្បាស់តិចៗ</strong> (ដើម្បីងាយស្រួលទាក់ទងពេលចុះជួយសង្គ្រោះ)
+                បេក្ខជនត្រូវមានបំពង់ក ឬកម្រិតសំឡេងនិយាយក្នុងវិទ្យុទាក់ទង៖ <strong className="text-emerald-700">ច្បាស់ខ្លាំង / ច្បាស់ធម្មតា</strong> ឬ <strong className="text-amber-600">ច្បាស់តិចៗ</strong> (ដើម្បីងាយស្រួលទាក់ទងពេលចុះជួយសង្គ្រោះ)
               </p>
             </div>
           </div>
