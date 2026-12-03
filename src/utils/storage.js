@@ -91,7 +91,7 @@ export function exportApplicationsToCSV(applications) {
     'Gender',
     'Age',
     'Throat Clarity / បំពង់ក',
-    'Gang Name / ID / Position',
+    'Name/Gang Name/Position(Other Characters)',
     'Play Time',
     'Work Shift',
     'Available Working Hours',

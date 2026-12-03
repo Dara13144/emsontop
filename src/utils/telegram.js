@@ -32,7 +32,7 @@ export function formatTelegramMessage(app) {
 
 🎙️ បំពង់ក: ${app.throatClarity || 'N/A'}
 
-🔰 Gang Name / ID / Position: ${app.gangInfo || 'N/A'}
+🔰 Name/Gang Name/Position(Other Characters): ${app.gangInfo || 'N/A'}
 
 ⏰ Play Time: ${app.playTime || 'N/A'}
 

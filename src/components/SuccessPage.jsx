@@ -94,7 +94,7 @@ export default function SuccessPage({
                 <dd className="font-medium text-[#202124]">{application.age}</dd>
               </div>
               <div>
-                <dt className="text-xs text-[#5f6368]">Gang Name / ID / Position</dt>
+                <dt className="text-xs text-[#5f6368]">Name/Gang Name/Position(Other Characters)</dt>
                 <dd className="font-medium text-[#202124]">
                   {application.gangInfo || '—'}
                 </dd>

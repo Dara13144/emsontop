@@ -303,13 +303,13 @@ export default function ApplicationForm({ onSuccess }) {
           </div>
         </div>
 
-        {/* 4. Gang Name / Gang ID / Position */}
+        {/* 4. Name/Gang Name/Position(Other Characters) */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            4. Gang Name / Gang ID / Position
+            4. Name/Gang Name/Position(Other Characters)
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            ឈ្មោះក្រុម / អត្តលេខក្រុម / តួនាទី (បើមាន)
+            ឈ្មោះ / ឈ្មោះក្រុម / តួនាទី (តួអង្គផ្សេងទៀត បើមាន)
           </p>
           <input
             type="text"
