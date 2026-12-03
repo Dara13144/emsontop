@@ -282,6 +282,7 @@ export default function ApplicationForm({ onSuccess }) {
           <div className="mt-4 space-y-3">
             {[
               { value: 'ច្បាស់', label: 'ច្បាស់' },
+              { value: 'ច្បាស់តិចៗ', label: 'ច្បាស់តិចៗ' },
               { value: 'មិន ច្បាស់', label: 'មិន ច្បាស់' },
             ].map((opt) => (
               <label
