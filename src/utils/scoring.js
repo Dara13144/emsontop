@@ -45,3 +45,34 @@ export function calculateRadioInterviewScore(answersOrForm, questions = null) {
     display: `${intScore} / 10`,
   };
 }
+
+export function parseNumericScore(scoreVal) {
+  if (typeof scoreVal === 'number') return scoreVal;
+  const match = String(scoreVal || '').match(/(\d+(?:\.\d+)?)/);
+  return match ? Number(match[1]) : 0;
+}
+
+/**
+ * Returns 0 to 3 stars (⭐ to ⭐⭐⭐) representing CV quality.
+ * Good CVs (score >= 8 or status PASSED, or manually rated 3) receive ⭐⭐⭐.
+ */
+export function getCvStarCount(app) {
+  if (app?.cvStars !== undefined && app?.cvStars !== null && app?.cvStars !== '') {
+    const manual = Number(app.cvStars);
+    if (!Number.isNaN(manual)) {
+      return Math.min(3, Math.max(0, Math.round(manual)));
+    }
+  }
+
+  if (app?.status === 'PASSED') return 3;
+  const numScore = parseNumericScore(app?.interviewScore);
+  if (numScore >= 8) return 3;
+  if (numScore >= 5) return 2;
+  if (numScore >= 1) return 1;
+  return 0;
+}
+
+export function formatCvStars(count) {
+  const safe = Math.min(3, Math.max(0, Number(count) || 0));
+  return safe > 0 ? '⭐'.repeat(safe) : '';
+}

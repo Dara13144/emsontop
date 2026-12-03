@@ -12,6 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { formatTelegramMessage } from '../utils/telegram';
+import { formatCvStars, getCvStarCount } from '../utils/scoring';
 import EditApplicationModal from './EditApplicationModal';
 
 export default function ApplicationDetails({
@@ -148,9 +149,17 @@ export default function ApplicationDetails({
                 {application.nameAndId}
               </h2>
             </div>
-            <span className="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-[#ff0000]">
-              {application.status}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {getCvStarCount(application) > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                  <span>{formatCvStars(getCvStarCount(application))}</span>
+                  {getCvStarCount(application) === 3 && <span>Good CV</span>}
+                </span>
+              )}
+              <span className="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-[#ff0000]">
+                {application.status}
+              </span>
+            </div>
           </div>
 
           <dl className="mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">

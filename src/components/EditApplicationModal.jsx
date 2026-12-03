@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Loader2, Save, Send, X } from 'lucide-react';
 import { DEFAULT_INTERVIEW_QUESTIONS, DEFAULT_RADIO_OPTIONS } from '../utils/questions';
-import { calculateRadioInterviewScore } from '../utils/scoring';
+import { calculateRadioInterviewScore, getCvStarCount } from '../utils/scoring';
 
 const PLAY_TIME_OPTIONS = ['1–2h', '2–3h', '3–4h', '4–5h', '5–6h'];
 
@@ -75,6 +75,11 @@ export default function EditApplicationModal({
   );
 
   const [manualScore, setManualScore] = useState('');
+  const [cvStars, setCvStars] = useState(() =>
+    application?.cvStars !== undefined && application?.cvStars !== null && application?.cvStars !== ''
+      ? Number(application.cvStars)
+      : ''
+  );
 
   if (!application) return null;
 
@@ -150,6 +155,13 @@ export default function EditApplicationModal({
         q7_rules_agreement: (form.answers.q7_rules_agreement || '').trim(),
         citizenCommunication: (form.answers.citizenCommunication || '').trim(),
         interviewScore: finalScoreStr,
+        cvStars:
+          cvStars === ''
+            ? getCvStarCount({
+                status: form.status,
+                interviewScore: finalScoreStr,
+              })
+            : Number(cvStars),
       };
 
       await onSave(application.id, patch, resendTelegram);
@@ -426,6 +438,37 @@ export default function EditApplicationModal({
                 placeholder={`Auto: ${evaluatedScore.score}`}
                 className="mt-1 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
               />
+            </div>
+          </div>
+
+          {/* CV Rating 1 to 3 Stars */}
+          <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
+            <label className="block text-xs font-semibold text-[#202124]">
+              វាយតម្លៃ CV (CV Rating: ⭐⭐⭐ ពេល CV ល្អ)
+            </label>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {[
+                { val: '', label: 'Auto' },
+                { val: 1, label: '⭐ (1)' },
+                { val: 2, label: '⭐⭐ (2)' },
+                { val: 3, label: '⭐⭐⭐ Good CV (3)' },
+              ].map((opt) => {
+                const selected = cvStars === opt.val;
+                return (
+                  <button
+                    key={String(opt.val)}
+                    type="button"
+                    onClick={() => setCvStars(opt.val)}
+                    className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
+                      selected
+                        ? 'border-amber-500 bg-amber-500 text-white shadow-xs'
+                        : 'border-[#dadce0] bg-white text-[#202124] hover:bg-amber-50'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

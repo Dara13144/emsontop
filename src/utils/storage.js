@@ -1,3 +1,5 @@
+import { formatCvStars, getCvStarCount } from './scoring';
+
 const APPLICATIONS_KEY = 'ems_applications_v1';
 const TELEGRAM_CONFIG_KEY = 'ems_telegram_config_v1';
 
@@ -217,6 +219,7 @@ export function exportApplicationsToCSV(applications, questions = []) {
     ...questionDefs.map((q) => q.title),
     'Interviewer / សម្ភាសន៍ដោយ',
     'Interview Score / ពិន្ទុក្នុងការសម្ភាសន៍',
+    'CV Rating / ផ្កាយ',
     'Telegram Status',
     'Status',
     'Submitted At',
@@ -251,6 +254,7 @@ export function exportApplicationsToCSV(applications, questions = []) {
       ...questionDefs.map((q) => responseMap[q.id] || app[q.id] || app.answers?.[q.id] || '-'),
       app.interviewerName || '-',
       app.interviewScore || '-',
+      formatCvStars(getCvStarCount(app)) || '-',
       app.telegramStatus || '-',
       app.status,
       app.submittedAt,

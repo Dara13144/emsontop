@@ -7,7 +7,7 @@ import {
   updateApplicationRecord,
 } from '../utils/storage';
 import { sendApplicationToTelegram } from '../utils/telegram';
-import { calculateRadioInterviewScore } from '../utils/scoring';
+import { calculateRadioInterviewScore, getCvStarCount } from '../utils/scoring';
 import { DEFAULT_INTERVIEW_QUESTIONS } from '../utils/questions';
 
 const INITIAL_FORM = {
@@ -150,8 +150,9 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         interviewerName: form.interviewerName.trim(),
       };
 
-      // Set real calculated interview score from 0 to 10
+      // Set real calculated interview score from 0 to 10 and auto star rating (1 to 3 stars)
       payload.interviewScore = `${currentEvaluation.score} / 10`;
+      payload.cvStars = getCvStarCount(payload);
 
       const savedApp = saveApplication(payload);
       const telegramResult = await sendApplicationToTelegram(savedApp);

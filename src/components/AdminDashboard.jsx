@@ -30,6 +30,7 @@ import {
 import { exportApplicationsToCSV } from '../utils/storage';
 import { DEFAULT_RADIO_OPTIONS } from '../utils/questions';
 import { changeAdminCredentials, getAdminUsername } from '../utils/auth';
+import { getCvStarCount } from '../utils/scoring';
 import EditApplicationModal from './EditApplicationModal';
 
 const EMPTY_QUESTION_FORM = {
@@ -75,6 +76,7 @@ export default function AdminDashboard({
   const [shiftFilter, setShiftFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [telegramFilter, setTelegramFilter] = useState('ALL');
+  const [ratingFilter, setRatingFilter] = useState('ALL');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [editTarget, setEditTarget] = useState(null);
   const [retryingId, setRetryingId] = useState(null);
@@ -119,15 +121,19 @@ export default function AdminDashboard({
         (telegramFilter === 'failed'
           ? app.telegramStatus === 'failed' || app.telegramStatus === 'demo'
           : app.telegramStatus === telegramFilter);
+      const starCount = getCvStarCount(app);
+      const matchesRating =
+        ratingFilter === 'ALL' || starCount === Number(ratingFilter);
       return (
         matchesSearch &&
         matchesGender &&
         matchesShift &&
         matchesStatus &&
-        matchesTelegram
+        matchesTelegram &&
+        matchesRating
       );
     });
-  }, [applications, search, genderFilter, shiftFilter, statusFilter, telegramFilter]);
+  }, [applications, search, genderFilter, shiftFilter, statusFilter, telegramFilter, ratingFilter]);
 
   const totalCount = applications.length;
   const newCount = applications.filter((a) => a.status === 'NEW').length;
@@ -507,6 +513,17 @@ export default function AdminDashboard({
                 <option value="failed">Telegram: Failed</option>
               </select>
 
+              <select
+                value={ratingFilter}
+                onChange={(e) => setRatingFilter(e.target.value)}
+                className="rounded border border-[#dadce0] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+              >
+                <option value="ALL">All Ratings</option>
+                <option value="3">⭐⭐⭐ (Good CV)</option>
+                <option value="2">⭐⭐</option>
+                <option value="1">⭐</option>
+              </select>
+
               {onRefreshApplications && (
                 <button
                   type="button"
@@ -568,8 +585,40 @@ export default function AdminDashboard({
                         <td className="px-4 py-3 text-xs text-[#5f6368]">
                           {app.workShift}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs font-semibold text-[#202124]">
-                          {app.interviewScore || '—'}
+                        <td className="px-4 py-3">
+                          <div className="font-mono text-xs font-semibold text-[#202124]">
+                            {app.interviewScore || '—'}
+                          </div>
+                          <div className="mt-1 flex items-center gap-0.5">
+                            {[1, 2, 3].map((star) => {
+                              const currentStars = getCvStarCount(app);
+                              const active = star <= currentStars;
+                              return (
+                                <button
+                                  key={star}
+                                  type="button"
+                                  onClick={async () => {
+                                    if (!onUpdateApplication) return;
+                                    const nextStars = currentStars === star ? 0 : star;
+                                    await onUpdateApplication(app.id, { cvStars: nextStars }, false);
+                                    showToast(
+                                      nextStars === 3
+                                        ? `⭐⭐⭐ បានផ្តល់ផ្កាយ ៣ (Good CV) ជូន ${app.nameAndId}`
+                                        : nextStars > 0
+                                        ? `បានកំណត់ផ្កាយ ${nextStars} ជូន ${app.nameAndId}`
+                                        : `បានដកផ្កាយចេញពី ${app.nameAndId}`
+                                    );
+                                  }}
+                                  className={`text-xs leading-none transition hover:scale-110 ${
+                                    active ? 'opacity-100' : 'opacity-25 grayscale'
+                                  }`}
+                                  title={`Rate ${star} star(s)`}
+                                >
+                                  ⭐
+                                </button>
+                              );
+                            })}
+                          </div>
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-1.5">

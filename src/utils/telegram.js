@@ -1,4 +1,5 @@
 import { getTelegramConfig } from './storage';
+import { formatCvStars, getCvStarCount } from './scoring';
 
 /**
  * Formats the application data into the Telegram notification format,
@@ -32,10 +33,14 @@ export function formatTelegramMessage(app) {
     ? app.questionResponses.length
     : 8;
 
+  const starCount = getCvStarCount(app);
+  const starsText = formatCvStars(starCount);
+
   const qSection = [
     ...questionLines,
     app.interviewerName ? `✍️ **សម្ភាសន៍ដោយ:**\n${app.interviewerName}` : '',
-    `⭐ **ពិន្ទុក្នុងការសម្ភាសន៍:**\n${app.interviewScore ? app.interviewScore : '0 / 10'}`,
+    `⭐ **ពិន្ទុក្នុងការសម្ភាសន៍:**\n${app.interviewScore ? app.interviewScore : '0 / 10'}${starsText ? `  (${starsText})` : ''}`,
+    starCount === 3 ? `🏆 **CV ល្អ (Good CV):** ⭐⭐⭐` : '',
   ]
     .filter(Boolean)
     .join('\n\n');
