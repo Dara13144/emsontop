@@ -12,10 +12,15 @@ import InterviewQuestions from './components/InterviewQuestions';
 import AdminLogin from './components/AdminLogin';
 import {
   deleteApplication,
+  deleteApplicationOnBackend,
+  fetchApplicationsFromBackend,
   getApplications,
   getTelegramConfig,
+  syncApplicationPatchToBackend,
+  updateApplicationRecord,
   updateApplicationStatus,
 } from './utils/storage';
+import { sendApplicationToTelegram } from './utils/telegram';
 import {
   fetchQuestionsFromBackend,
   getQuestions,
@@ -52,12 +57,22 @@ export default function App() {
     return result;
   };
 
+  const refreshApplications = async () => {
+    const result = await fetchApplicationsFromBackend();
+    setApplications(result.applications);
+    return result;
+  };
+
   useEffect(() => {
     let cancelled = false;
     fetchQuestionsFromBackend().then((result) => {
       if (cancelled) return;
       setQuestions(result.questions);
       setQuestionsSyncStatus(result.synced ? 'synced' : 'offline');
+    });
+    fetchApplicationsFromBackend().then((result) => {
+      if (cancelled) return;
+      setApplications(result.applications);
     });
 
     const handleRouteChange = () => {
@@ -80,21 +95,59 @@ export default function App() {
     setPage('success');
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     const updated = deleteApplication(id);
     setApplications(updated);
     if (selectedApp?.id === id) {
       setSelectedApp(null);
       setPage('admin');
     }
+    await deleteApplicationOnBackend(id);
   };
 
-  const handleUpdateStatus = (id, status) => {
+  const handleUpdateStatus = async (id, status) => {
     const updated = updateApplicationStatus(id, status);
     setApplications(updated);
     if (selectedApp?.id === id) {
       setSelectedApp((prev) => (prev ? { ...prev, status } : prev));
     }
+    await syncApplicationPatchToBackend(id, { status });
+  };
+
+  const handleRetryTelegram = async (app) => {
+    const res = await sendApplicationToTelegram(app);
+    const telegramStatus = res.delivered
+      ? 'delivered'
+      : res.mode === 'demo'
+      ? 'demo'
+      : 'failed';
+    const telegramError = res.delivered ? '' : res.reason || '';
+
+    const { updated, updatedItem } = updateApplicationRecord(app.id, {
+      telegramStatus,
+      telegramError,
+    });
+    setApplications(updated);
+    if (selectedApp?.id === app.id && updatedItem) {
+      setSelectedApp(updatedItem);
+    }
+    await syncApplicationPatchToBackend(app.id, {
+      telegramStatus,
+      telegramError,
+    });
+    return res;
+  };
+
+  const handleRetryAllFailedTelegram = async () => {
+    const targets = applications.filter(
+      (app) => app.telegramStatus === 'failed' || app.telegramStatus === 'demo'
+    );
+    let successCount = 0;
+    for (const app of targets) {
+      const res = await handleRetryTelegram(app);
+      if (res.delivered) successCount += 1;
+    }
+    return { total: targets.length, successCount };
   };
 
   const handleSaveQuestions = async (updatedQuestions) => {
@@ -124,6 +177,9 @@ export default function App() {
     }
     if (targetPage === 'form' || targetPage === 'questions' || targetPage === 'admin') {
       refreshQuestions();
+    }
+    if (targetPage === 'admin') {
+      refreshApplications();
     }
   };
 
@@ -226,6 +282,9 @@ export default function App() {
             questions={questions}
             questionsSyncStatus={questionsSyncStatus}
             onRefreshQuestions={refreshQuestions}
+            onRefreshApplications={refreshApplications}
+            onRetryTelegram={handleRetryTelegram}
+            onRetryAllFailed={handleRetryAllFailedTelegram}
             onSaveQuestions={handleSaveQuestions}
             onResetQuestions={handleResetQuestions}
             onUpdateStatus={handleUpdateStatus}
@@ -247,6 +306,7 @@ export default function App() {
             application={selectedApp}
             onBack={() => setPage('admin')}
             onDelete={handleDelete}
+            onRetryTelegram={handleRetryTelegram}
           />
         )}
 

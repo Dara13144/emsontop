@@ -36,13 +36,22 @@ export function saveApplication(application) {
   return newApp;
 }
 
-export function updateApplicationStatus(id, status) {
+export function updateApplicationRecord(id, patch) {
   const existing = getApplications();
-  const updated = existing.map((app) =>
-    app.id === id ? { ...app, status } : app
-  );
+  let updatedItem = null;
+  const updated = existing.map((app) => {
+    if (app.id === id) {
+      updatedItem = { ...app, ...patch };
+      return updatedItem;
+    }
+    return app;
+  });
   localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(updated));
-  return updated;
+  return { updated, updatedItem };
+}
+
+export function updateApplicationStatus(id, status) {
+  return updateApplicationRecord(id, { status }).updated;
 }
 
 export function deleteApplication(id) {
@@ -50,6 +59,102 @@ export function deleteApplication(id) {
   const updated = existing.filter((app) => app.id !== id);
   localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(updated));
   return updated;
+}
+
+export function getApplicationsEndpoint() {
+  const { TELEGRAM_API_ENDPOINT } = getTelegramConfig();
+  const base = (TELEGRAM_API_ENDPOINT || '').trim();
+  if (!base) return 'https://emsontop-backend.onrender.com/api/applications';
+  if (base.endsWith('/api/send-telegram')) {
+    return base.replace(/\/api\/send-telegram$/, '/api/applications');
+  }
+  return `${base.replace(/\/+$/, '')}/api/applications`;
+}
+
+export async function fetchApplicationsFromBackend() {
+  const endpoint = getApplicationsEndpoint();
+  const localApps = getApplications();
+  try {
+    const res = await fetch(endpoint, { method: 'GET' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data?.ok || !Array.isArray(data.applications)) {
+      return { synced: false, applications: localApps };
+    }
+
+    // Merge server applications with any local-only applications by ID
+    const mergedMap = new Map();
+    data.applications.forEach((app) => {
+      if (app?.id) mergedMap.set(app.id, app);
+    });
+    localApps.forEach((app) => {
+      if (app?.id && !mergedMap.has(app.id)) {
+        mergedMap.set(app.id, app);
+      }
+    });
+
+    const merged = Array.from(mergedMap.values()).sort((a, b) =>
+      String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''))
+    );
+    localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(merged));
+    return { synced: true, applications: merged };
+  } catch (err) {
+    return { synced: false, applications: localApps, error: err.message };
+  }
+}
+
+export async function syncApplicationToBackend(application) {
+  const endpoint = getApplicationsEndpoint();
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ application }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.ok) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+    return { synced: true, application: data.application };
+  } catch (err) {
+    return { synced: false, error: err.message };
+  }
+}
+
+export async function syncApplicationPatchToBackend(id, patch) {
+  const endpoint = getApplicationsEndpoint();
+  try {
+    const res = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, patch }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.ok) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+    return { synced: true, application: data.application };
+  } catch (err) {
+    return { synced: false, error: err.message };
+  }
+}
+
+export async function deleteApplicationOnBackend(id) {
+  const endpoint = getApplicationsEndpoint();
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete', id }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.ok) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+    return { synced: true };
+  } catch (err) {
+    return { synced: false, error: err.message };
+  }
 }
 
 export function getTelegramConfig() {
@@ -112,6 +217,7 @@ export function exportApplicationsToCSV(applications, questions = []) {
     ...questionDefs.map((q) => q.title),
     'Interviewer / សម្ភាសន៍ដោយ',
     'Interview Score / ពិន្ទុក្នុងការសម្ភាសន៍',
+    'Telegram Status',
     'Status',
     'Submitted At',
   ];
@@ -145,6 +251,7 @@ export function exportApplicationsToCSV(applications, questions = []) {
       ...questionDefs.map((q) => responseMap[q.id] || app[q.id] || app.answers?.[q.id] || '-'),
       app.interviewerName || '-',
       app.interviewScore || '-',
+      app.telegramStatus || '-',
       app.status,
       app.submittedAt,
     ];

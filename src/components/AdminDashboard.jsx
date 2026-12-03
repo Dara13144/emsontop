@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowUp,
   CheckCircle2,
@@ -12,11 +13,13 @@ import {
   Filter,
   HelpCircle,
   KeyRound,
+  Loader2,
   LogOut,
   Plus,
   RefreshCw,
   RotateCcw,
   Search,
+  Send,
   Sparkles,
   Trash2,
   Users,
@@ -51,6 +54,9 @@ export default function AdminDashboard({
   questions,
   questionsSyncStatus = 'synced',
   onRefreshQuestions,
+  onRefreshApplications,
+  onRetryTelegram,
+  onRetryAllFailed,
   onSaveQuestions,
   onResetQuestions,
   onUpdateStatus,
@@ -66,7 +72,10 @@ export default function AdminDashboard({
   const [genderFilter, setGenderFilter] = useState('ALL');
   const [shiftFilter, setShiftFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [telegramFilter, setTelegramFilter] = useState('ALL');
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [retryingId, setRetryingId] = useState(null);
+  const [retryingAll, setRetryingAll] = useState(false);
 
   // Questions tab states
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
@@ -102,13 +111,27 @@ export default function AdminDashboard({
         shiftFilter === 'ALL' || app.workShift === shiftFilter;
       const matchesStatus =
         statusFilter === 'ALL' || app.status === statusFilter;
-      return matchesSearch && matchesGender && matchesShift && matchesStatus;
+      const matchesTelegram =
+        telegramFilter === 'ALL' ||
+        (telegramFilter === 'failed'
+          ? app.telegramStatus === 'failed' || app.telegramStatus === 'demo'
+          : app.telegramStatus === telegramFilter);
+      return (
+        matchesSearch &&
+        matchesGender &&
+        matchesShift &&
+        matchesStatus &&
+        matchesTelegram
+      );
     });
-  }, [applications, search, genderFilter, shiftFilter, statusFilter]);
+  }, [applications, search, genderFilter, shiftFilter, statusFilter, telegramFilter]);
 
   const totalCount = applications.length;
   const newCount = applications.filter((a) => a.status === 'NEW').length;
   const passedCount = applications.filter((a) => a.status === 'PASSED').length;
+  const failedTelegramCount = applications.filter(
+    (a) => a.telegramStatus === 'failed'
+  ).length;
   const activeQuestionsCount = questions.filter((q) => q.enabled !== false).length;
 
   const isTelegramLive =
@@ -383,6 +406,43 @@ export default function AdminDashboard({
       {/* TAB 1: APPLICATIONS */}
       {activeTab === 'applications' && (
         <>
+          {/* Failed Telegram Alert Banner */}
+          {failedTelegramCount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-[#d93025]">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>
+                  មានពាក្យសុំចំនួន <strong>{failedTelegramCount}</strong> ដែលផ្ញើទៅ Telegram មិនទាន់ជោគជ័យ (Failed)។
+                </span>
+              </div>
+              {onRetryAllFailed && (
+                <button
+                  type="button"
+                  disabled={retryingAll}
+                  onClick={async () => {
+                    setRetryingAll(true);
+                    try {
+                      const res = await onRetryAllFailed();
+                      showToast(
+                        `បានព្យាយាមផ្ញើឡើងវិញ៖ ជោគជ័យ ${res.successCount} / ${res.total}`
+                      );
+                    } finally {
+                      setRetryingAll(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded bg-[#d93025] px-3 py-1.5 text-xs font-medium text-white shadow-xs hover:bg-red-700 disabled:opacity-60"
+                >
+                  {retryingAll ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  <span>ផ្ញើឡើងវិញទាំងអស់ (Retry All)</span>
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Search & Filters */}
           <div className="flex flex-col gap-3 rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm sm:flex-row sm:items-center">
             <div className="relative flex-1">
@@ -433,6 +493,34 @@ export default function AdminDashboard({
                 <option value="PASSED">PASSED</option>
                 <option value="FAILED">FAILED</option>
               </select>
+
+              <select
+                value={telegramFilter}
+                onChange={(e) => setTelegramFilter(e.target.value)}
+                className="rounded border border-[#dadce0] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+              >
+                <option value="ALL">All Telegram</option>
+                <option value="delivered">Telegram: Sent</option>
+                <option value="failed">Telegram: Failed</option>
+              </select>
+
+              {onRefreshApplications && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await onRefreshApplications();
+                    showToast(
+                      res?.synced
+                        ? 'បានទាញទិន្នន័យបេក្ខជនពី Server!'
+                        : 'កំពុងបង្ហាញទិន្នន័យលើ Browser'
+                    );
+                  }}
+                  className="inline-flex items-center gap-1 rounded border border-[#dadce0] bg-white px-3 py-2 text-xs font-medium text-[#5f6368] hover:bg-gray-50 hover:text-[#202124]"
+                  title="Refresh applications from server"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           </div>
 
@@ -452,6 +540,7 @@ export default function AdminDashboard({
                       <th className="px-4 py-3">បំពង់ក</th>
                       <th className="px-4 py-3">Work Shift</th>
                       <th className="px-4 py-3">ពិន្ទុ</th>
+                      <th className="px-4 py-3">Telegram</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
@@ -478,6 +567,59 @@ export default function AdminDashboard({
                         </td>
                         <td className="px-4 py-3 font-mono text-xs font-semibold text-[#202124]">
                           {app.interviewScore || '—'}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-1.5">
+                            {app.telegramStatus === 'delivered' ? (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Sent
+                              </span>
+                            ) : app.telegramStatus === 'failed' ? (
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-[#d93025]"
+                                title={app.telegramError || 'Telegram delivery failed'}
+                              >
+                                <AlertTriangle className="h-3 w-3" />
+                                Failed
+                              </span>
+                            ) : app.telegramStatus === 'demo' ? (
+                              <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                                Demo
+                              </span>
+                            ) : (
+                              <span className="text-xs text-[#5f6368]">—</span>
+                            )}
+
+                            {onRetryTelegram && app.telegramStatus !== 'delivered' && (
+                              <button
+                                type="button"
+                                disabled={retryingId === app.id}
+                                onClick={async () => {
+                                  setRetryingId(app.id);
+                                  try {
+                                    const res = await onRetryTelegram(app);
+                                    showToast(
+                                      res.delivered
+                                        ? `✓ បានផ្ញើ ${app.nameAndId} ទៅ Telegram ជោគជ័យ!`
+                                        : `✕ ផ្ញើមិនបានសម្រេច៖ ${res.reason}`
+                                    );
+                                  } finally {
+                                    setRetryingId(null);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 rounded border border-red-200 bg-white px-2 py-0.5 text-[11px] font-medium text-[#d93025] hover:bg-red-50 disabled:opacity-60"
+                                title="Resend to Telegram"
+                              >
+                                {retryingId === app.id ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <Send className="h-3 w-3" />
+                                )}
+                                <span>ផ្ញើ</span>
+                              </button>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3">
                           <select

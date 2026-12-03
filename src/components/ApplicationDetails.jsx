@@ -1,17 +1,47 @@
-import React from 'react';
-import { ArrowLeft, Calendar, Clock, Trash2, User } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  Send,
+  Trash2,
+  User,
+} from 'lucide-react';
 import { formatTelegramMessage } from '../utils/telegram';
 
 export default function ApplicationDetails({
   application,
   onBack,
   onDelete,
+  onRetryTelegram,
 }) {
+  const [retrying, setRetrying] = useState(false);
+  const [retryFeedback, setRetryFeedback] = useState('');
+
   if (!application) return null;
+
+  const handleResend = async () => {
+    if (!onRetryTelegram || retrying) return;
+    setRetrying(true);
+    setRetryFeedback('');
+    try {
+      const res = await onRetryTelegram(application);
+      setRetryFeedback(
+        res.delivered
+          ? '✓ ផ្ញើទៅ Telegram Bot & Group ជោគជ័យ!'
+          : `✕ ផ្ញើមិនបានសម្រេច៖ ${res.reason}`
+      );
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 pb-10 animate-fade-in">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBack}
@@ -21,15 +51,74 @@ export default function ApplicationDetails({
           <span>Back to Dashboard</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onDelete(application.id)}
-          className="inline-flex items-center gap-1.5 rounded border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-[#d93025] transition hover:bg-red-50"
-        >
-          <Trash2 className="h-4 w-4" />
-          <span>Delete</span>
-        </button>
+        <div className="flex items-center gap-2">
+          {onRetryTelegram && (
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={retrying}
+              className="inline-flex items-center gap-1.5 rounded border border-emerald-200 bg-white px-3 py-1.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
+            >
+              {retrying ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              <span>
+                {application.telegramStatus === 'delivered'
+                  ? 'Resend to Telegram'
+                  : 'Send to Telegram'}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onDelete(application.id)}
+            className="inline-flex items-center gap-1.5 rounded border border-red-200 bg-white px-3 py-1.5 text-sm font-medium text-[#d93025] transition hover:bg-red-50"
+          >
+            <Trash2 className="h-4 w-4" />
+            <span>Delete</span>
+          </button>
+        </div>
       </div>
+
+      {/* Telegram Delivery Status Card */}
+      {application.telegramStatus && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3.5 text-xs ${
+            application.telegramStatus === 'delivered'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              : application.telegramStatus === 'failed'
+              ? 'border-red-200 bg-red-50 text-[#d93025]'
+              : 'border-amber-200 bg-amber-50 text-amber-800'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {application.telegramStatus === 'delivered' ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+            )}
+            <div>
+              <span className="font-semibold">
+                Telegram Status:{' '}
+                {application.telegramStatus === 'delivered'
+                  ? 'Delivered (បានផ្ញើជោគជ័យ)'
+                  : application.telegramStatus === 'failed'
+                  ? 'Failed (ផ្ញើមិនជោគជ័យ)'
+                  : 'Demo Mode'}
+              </span>
+              {application.telegramError && (
+                <p className="mt-0.5 text-[11px]">{application.telegramError}</p>
+              )}
+              {retryFeedback && (
+                <p className="mt-0.5 font-semibold">{retryFeedback}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="overflow-hidden rounded-lg border border-[#dadce0] bg-white shadow-sm">
         <div className="h-2 w-full bg-[#ff0000]" />

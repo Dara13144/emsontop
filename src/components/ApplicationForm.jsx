@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
 import EmsBanner from './EmsBanner';
-import { saveApplication } from '../utils/storage';
+import {
+  saveApplication,
+  syncApplicationToBackend,
+  updateApplicationRecord,
+} from '../utils/storage';
 import { sendApplicationToTelegram } from '../utils/telegram';
 import { calculateRadioInterviewScore } from '../utils/scoring';
 import { DEFAULT_INTERVIEW_QUESTIONS } from '../utils/questions';
@@ -152,9 +156,31 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
       const savedApp = saveApplication(payload);
       const telegramResult = await sendApplicationToTelegram(savedApp);
 
+      const telegramStatus = telegramResult.delivered
+        ? 'delivered'
+        : telegramResult.mode === 'demo'
+        ? 'demo'
+        : 'failed';
+      const telegramError = telegramResult.delivered
+        ? ''
+        : telegramResult.reason || '';
+
+      const { updatedItem } = updateApplicationRecord(savedApp.id, {
+        telegramStatus,
+        telegramError,
+      });
+      const finalApp = updatedItem || {
+        ...savedApp,
+        telegramStatus,
+        telegramError,
+      };
+
+      // Persist application to backend so Admin Dashboard on any device sees it (even if Telegram failed)
+      await syncApplicationToBackend(finalApp);
+
       setForm(INITIAL_FORM);
       setErrors({});
-      onSuccess(savedApp, telegramResult);
+      onSuccess(finalApp, telegramResult);
     } catch (err) {
       setSubmitError(`Submission failed: ${err.message}`);
     } finally {
