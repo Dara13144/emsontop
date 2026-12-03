@@ -1,7 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import {
-  HelpCircle,
-} from 'lucide-react';
 import ApplicationForm from './components/ApplicationForm';
 import SuccessPage from './components/SuccessPage';
 import AdminDashboard from './components/AdminDashboard';
@@ -206,7 +203,7 @@ export default function App() {
         activeQuestionsCount === 8
           ? '៨សំនួរក្នុងការសម្ភាសន៍'
           : `${activeQuestionsCount} សំនួរក្នុងការសម្ភាសន៍`,
-      icon: HelpCircle,
+      iconSrc: '/questions-icon.jpg',
     },
   ];
 
