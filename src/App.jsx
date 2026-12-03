@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ClipboardList,
   HelpCircle,
 } from 'lucide-react';
 import ApplicationForm from './components/ApplicationForm';
@@ -200,7 +199,7 @@ export default function App() {
   const activeQuestionsCount = questions.filter((q) => q.enabled !== false).length;
 
   const navItems = [
-    { id: 'form', label: 'Application Form', icon: ClipboardList },
+    { id: 'form', label: 'Application Form', iconSrc: '/form-icon.jpg' },
     {
       id: 'questions',
       label:
@@ -251,7 +250,15 @@ export default function App() {
                       : 'text-[#5f6368] hover:bg-gray-100 hover:text-[#202124]'
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
+                  {item.iconSrc ? (
+                    <img
+                      src={item.iconSrc}
+                      alt=""
+                      className="h-5 w-5 rounded object-cover mix-blend-multiply"
+                    />
+                  ) : (
+                    <Icon className="h-4 w-4" />
+                  )}
                   <span className="hidden sm:inline">{item.label}</span>
                 </button>
               );
