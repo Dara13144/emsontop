@@ -75,7 +75,7 @@ export default function ApplicationDetails({
 
             <div className="rounded-lg bg-gray-50 p-3.5">
               <dt className="text-xs text-[#5f6368]">
-                Name/Name ID/Gang Name/Position(Other Characters)
+                Name ID/Gang Name/Position(Other Characters)
               </dt>
               <dd className="mt-1 font-medium text-[#202124]">
                 {application.gangInfo || 'N/A'}
