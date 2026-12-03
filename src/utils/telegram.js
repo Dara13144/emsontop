@@ -40,6 +40,12 @@ export function formatTelegramMessage(app) {
     .filter(Boolean)
     .join('\n\n');
 
+  const hasStructuredOtherChar =
+    app.otherCharName || app.otherCharId || app.otherCharGang || app.otherCharPosition;
+  const otherCharBlock = hasStructuredOtherChar
+    ? `\n• Name: ${app.otherCharName || 'N/A'}\n• #ID: ${app.otherCharId || 'N/A'}\n• Gang Name: ${app.otherCharGang || 'N/A'}\n• Position: ${app.otherCharPosition || 'N/A'}`
+    : ` ${app.gangInfo || 'N/A'}`;
+
   return `🚑 **NEW EMS CV APPLICATION**
 
 ━━━━━━━━━━━━━━━━━━
@@ -52,7 +58,7 @@ export function formatTelegramMessage(app) {
 
 🎙️ បំពង់ក: ${app.throatClarity || 'N/A'}
 
-🔰 Name ID/Gang Name/Position(Other Characters): ${app.gangInfo || 'N/A'}
+🔰 Name ID/Gang Name/Position(Other Characters):${otherCharBlock}
 
 ⏰ Play Time: ${app.playTime || 'N/A'}
 

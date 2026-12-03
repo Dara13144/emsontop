@@ -99,11 +99,43 @@ export default function SuccessPage({
                   {application.throatClarity || '—'}
                 </dd>
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <dt className="text-xs text-[#5f6368]">Name ID/Gang Name/Position(Other Characters)</dt>
-                <dd className="font-medium text-[#202124]">
-                  {application.gangInfo || '—'}
-                </dd>
+                {application.otherCharName ||
+                application.otherCharId ||
+                application.otherCharGang ||
+                application.otherCharPosition ? (
+                  <dd className="mt-1 grid grid-cols-1 gap-1 text-xs sm:grid-cols-2">
+                    <div>
+                      <span className="text-[#5f6368]">Name:</span>{' '}
+                      <span className="font-medium text-[#202124]">
+                        {application.otherCharName || '—'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#5f6368]">#ID:</span>{' '}
+                      <span className="font-medium text-[#202124]">
+                        {application.otherCharId || '—'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#5f6368]">Gang Name:</span>{' '}
+                      <span className="font-medium text-[#202124]">
+                        {application.otherCharGang || '—'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[#5f6368]">Position:</span>{' '}
+                      <span className="font-medium text-[#202124]">
+                        {application.otherCharPosition || '—'}
+                      </span>
+                    </div>
+                  </dd>
+                ) : (
+                  <dd className="font-medium text-[#202124]">
+                    {application.gangInfo || '—'}
+                  </dd>
+                )}
               </div>
               <div>
                 <dt className="text-xs text-[#5f6368]">Play Time</dt>

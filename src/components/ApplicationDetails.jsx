@@ -73,13 +73,45 @@ export default function ApplicationDetails({
               </dd>
             </div>
 
-            <div className="rounded-lg bg-gray-50 p-3.5">
+            <div className="rounded-lg bg-gray-50 p-3.5 sm:col-span-2">
               <dt className="text-xs text-[#5f6368]">
                 Name ID/Gang Name/Position(Other Characters)
               </dt>
-              <dd className="mt-1 font-medium text-[#202124]">
-                {application.gangInfo || 'N/A'}
-              </dd>
+              {application.otherCharName ||
+              application.otherCharId ||
+              application.otherCharGang ||
+              application.otherCharPosition ? (
+                <dd className="mt-1.5 grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
+                  <div>
+                    <span className="text-[#5f6368]">Name:</span>{' '}
+                    <span className="font-medium text-[#202124]">
+                      {application.otherCharName || 'N/A'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[#5f6368]">#ID:</span>{' '}
+                    <span className="font-medium text-[#202124]">
+                      {application.otherCharId || 'N/A'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[#5f6368]">Gang Name:</span>{' '}
+                    <span className="font-medium text-[#202124]">
+                      {application.otherCharGang || 'N/A'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[#5f6368]">Position:</span>{' '}
+                    <span className="font-medium text-[#202124]">
+                      {application.otherCharPosition || 'N/A'}
+                    </span>
+                  </div>
+                </dd>
+              ) : (
+                <dd className="mt-1 font-medium text-[#202124]">
+                  {application.gangInfo || 'N/A'}
+                </dd>
+              )}
             </div>
 
             <div className="rounded-lg bg-gray-50 p-3.5">

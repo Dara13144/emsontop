@@ -11,7 +11,10 @@ const INITIAL_FORM = {
   gender: '',
   age: '',
   throatClarity: '',
-  gangInfo: '',
+  otherCharName: '',
+  otherCharId: '',
+  otherCharGang: '',
+  otherCharPosition: '',
   playTime: '',
   workShift: '',
   workSchedule: '',
@@ -103,12 +106,30 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         answer: (form.answers[q.id] || '').trim(),
       }));
 
+      const otherCharName = form.otherCharName.trim();
+      const otherCharId = form.otherCharId.trim();
+      const otherCharGang = form.otherCharGang.trim();
+      const otherCharPosition = form.otherCharPosition.trim();
+
+      const gangSummary = [
+        otherCharName ? `Name: ${otherCharName}` : '',
+        otherCharId ? `#ID: ${otherCharId}` : '',
+        otherCharGang ? `Gang Name: ${otherCharGang}` : '',
+        otherCharPosition ? `Position: ${otherCharPosition}` : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
+
       const payload = {
         nameAndId: form.nameAndId.trim(),
         gender: form.gender,
         age: form.age.trim(),
         throatClarity: form.throatClarity,
-        gangInfo: form.gangInfo.trim(),
+        otherCharName,
+        otherCharId,
+        otherCharGang,
+        otherCharPosition,
+        gangInfo: gangSummary,
         playTime: form.playTime,
         workShift: form.workShift,
         workSchedule: form.workSchedule.trim(),
@@ -317,16 +338,65 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
             4. Name ID/Gang Name/Position(Other Characters)
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            អត្តលេខ / ឈ្មោះក្រុម / តួនាទី (តួអង្គផ្សេងទៀត បើមាន)
+            ឈ្មោះ / អត្តលេខ / ឈ្មោះក្រុម / តួនាទី (តួអង្គផ្សេងទៀត បើមាន)
           </p>
-          <input
-            type="text"
-            className="gf-input mt-4"
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.gangInfo}
-            onChange={(e) => handleChange('gangInfo', e.target.value)}
-            disabled={isSubmitting}
-          />
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[#202124]">
+                Name:
+              </label>
+              <input
+                type="text"
+                className="gf-input mt-1.5"
+                placeholder="ឈ្មោះ (បើមាន)"
+                value={form.otherCharName}
+                onChange={(e) => handleChange('otherCharName', e.target.value)}
+                disabled={isSubmitting}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#202124]">
+                #ID:
+              </label>
+              <input
+                type="text"
+                className="gf-input mt-1.5"
+                placeholder="ឧទាហរណ៍៖ #1024"
+                value={form.otherCharId}
+                onChange={(e) => handleChange('otherCharId', e.target.value)}
+                disabled={isSubmitting}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#202124]">
+                Gang Name:
+              </label>
+              <input
+                type="text"
+                className="gf-input mt-1.5"
+                placeholder="ឈ្មោះក្រុម (Gang)"
+                value={form.otherCharGang}
+                onChange={(e) => handleChange('otherCharGang', e.target.value)}
+                disabled={isSubmitting}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#202124]">
+                Position:
+              </label>
+              <input
+                type="text"
+                className="gf-input mt-1.5"
+                placeholder="តួនាទី (Position)"
+                value={form.otherCharPosition}
+                onChange={(e) => handleChange('otherCharPosition', e.target.value)}
+                disabled={isSubmitting}
+              />
+            </div>
+          </div>
         </div>
 
         {/* 5. Play Time (Dropdown) */}
