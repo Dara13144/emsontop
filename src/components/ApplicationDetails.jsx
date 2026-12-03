@@ -5,21 +5,26 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Edit3,
   Loader2,
   Send,
   Trash2,
   User,
 } from 'lucide-react';
 import { formatTelegramMessage } from '../utils/telegram';
+import EditApplicationModal from './EditApplicationModal';
 
 export default function ApplicationDetails({
   application,
+  questions,
   onBack,
   onDelete,
   onRetryTelegram,
+  onUpdateApplication,
 }) {
   const [retrying, setRetrying] = useState(false);
   const [retryFeedback, setRetryFeedback] = useState('');
+  const [editOpen, setEditOpen] = useState(false);
 
   if (!application) return null;
 
@@ -52,6 +57,17 @@ export default function ApplicationDetails({
         </button>
 
         <div className="flex items-center gap-2">
+          {onUpdateApplication && (
+            <button
+              type="button"
+              onClick={() => setEditOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-50"
+            >
+              <Edit3 className="h-4 w-4" />
+              <span>Edit</span>
+            </button>
+          )}
+
           {onRetryTelegram && (
             <button
               type="button"
@@ -277,6 +293,26 @@ export default function ApplicationDetails({
           </div>
         </div>
       </div>
+
+      {editOpen && onUpdateApplication && (
+        <EditApplicationModal
+          application={application}
+          questions={questions}
+          onClose={() => setEditOpen(false)}
+          onSave={async (id, patch, resendTelegram) => {
+            const res = await onUpdateApplication(id, patch, resendTelegram);
+            if (resendTelegram) {
+              setRetryFeedback(
+                res?.delivered
+                  ? '✓ បានកែប្រែ និងផ្ញើទៅ Telegram ជោគជ័យ!'
+                  : `✓ បានកែប្រែទិន្នន័យ (Telegram: ${res?.reason || 'Failed'})`
+              );
+            } else {
+              setRetryFeedback('✓ បានកែប្រែព័ត៌មានដោយជោគជ័យ!');
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

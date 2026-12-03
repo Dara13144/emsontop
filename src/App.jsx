@@ -114,6 +114,20 @@ export default function App() {
     await syncApplicationPatchToBackend(id, { status });
   };
 
+  const handleUpdateApplication = async (id, patch, resendTelegram = false) => {
+    const { updated, updatedItem } = updateApplicationRecord(id, patch);
+    setApplications(updated);
+    if (selectedApp?.id === id && updatedItem) {
+      setSelectedApp(updatedItem);
+    }
+    await syncApplicationPatchToBackend(id, patch);
+
+    if (resendTelegram && updatedItem) {
+      return await handleRetryTelegram(updatedItem);
+    }
+    return { delivered: false, skipped: true };
+  };
+
   const handleRetryTelegram = async (app) => {
     const res = await sendApplicationToTelegram(app);
     const telegramStatus = res.delivered
@@ -288,6 +302,7 @@ export default function App() {
             onSaveQuestions={handleSaveQuestions}
             onResetQuestions={handleResetQuestions}
             onUpdateStatus={handleUpdateStatus}
+            onUpdateApplication={handleUpdateApplication}
             onViewDetails={(app) => {
               setSelectedApp(app);
               setPage('details');
@@ -304,9 +319,11 @@ export default function App() {
         {page === 'details' && isAdminLoggedIn && (
           <ApplicationDetails
             application={selectedApp}
+            questions={questions}
             onBack={() => setPage('admin')}
             onDelete={handleDelete}
             onRetryTelegram={handleRetryTelegram}
+            onUpdateApplication={handleUpdateApplication}
           />
         )}
 

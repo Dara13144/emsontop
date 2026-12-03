@@ -30,6 +30,7 @@ import {
 import { exportApplicationsToCSV } from '../utils/storage';
 import { DEFAULT_RADIO_OPTIONS } from '../utils/questions';
 import { changeAdminCredentials, getAdminUsername } from '../utils/auth';
+import EditApplicationModal from './EditApplicationModal';
 
 const EMPTY_QUESTION_FORM = {
   id: '',
@@ -60,6 +61,7 @@ export default function AdminDashboard({
   onSaveQuestions,
   onResetQuestions,
   onUpdateStatus,
+  onUpdateApplication,
   onViewDetails,
   onDeleteApplication,
   onGoToSettings,
@@ -74,6 +76,7 @@ export default function AdminDashboard({
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [telegramFilter, setTelegramFilter] = useState('ALL');
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
   const [retryingId, setRetryingId] = useState(null);
   const [retryingAll, setRetryingAll] = useState(false);
 
@@ -645,6 +648,16 @@ export default function AdminDashboard({
                             >
                               <Eye className="h-4 w-4" />
                             </button>
+                            {onUpdateApplication && (
+                              <button
+                                type="button"
+                                onClick={() => setEditTarget(app)}
+                                className="rounded p-1.5 text-blue-600 transition hover:bg-blue-50"
+                                title="Edit Application"
+                              >
+                                <Edit3 className="h-4 w-4" />
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(app)}
@@ -1230,6 +1243,27 @@ export default function AdminDashboard({
             </form>
           </div>
         </div>
+      )}
+
+      {/* Edit Application Modal */}
+      {editTarget && onUpdateApplication && (
+        <EditApplicationModal
+          application={editTarget}
+          questions={questions}
+          onClose={() => setEditTarget(null)}
+          onSave={async (id, patch, resendTelegram) => {
+            const res = await onUpdateApplication(id, patch, resendTelegram);
+            if (resendTelegram) {
+              showToast(
+                res?.delivered
+                  ? '✓ បានកែប្រែ និងផ្ញើទៅ Telegram ជោគជ័យ!'
+                  : `✓ បានកែប្រែទិន្នន័យ (Telegram: ${res?.reason || 'Failed'})`
+              );
+            } else {
+              showToast('✓ បានកែប្រែព័ត៌មានបេក្ខជនដោយជោគជ័យ!');
+            }
+          }}
+        />
       )}
     </div>
   );
