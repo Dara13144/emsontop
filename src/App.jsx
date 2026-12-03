@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   ClipboardList,
   HelpCircle,
-  LayoutDashboard,
 } from 'lucide-react';
 import ApplicationForm from './components/ApplicationForm';
 import SuccessPage from './components/SuccessPage';
@@ -25,8 +24,17 @@ import {
 } from './utils/questions';
 import { isAdminAuthenticated, logoutAdmin } from './utils/auth';
 
+function getInitialPage() {
+  if (typeof window === 'undefined') return 'form';
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  if (path === '/admin' || hash === '#admin') return 'admin';
+  if (path === '/questions' || hash === '#questions') return 'questions';
+  return 'form';
+}
+
 export default function App() {
-  const [page, setPage] = useState('form'); // 'form' | 'questions' | 'success' | 'admin' | 'details' | 'settings'
+  const [page, setPage] = useState(() => getInitialPage()); // 'form' | 'questions' | 'success' | 'admin' | 'details' | 'settings'
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => isAdminAuthenticated());
   const [applications, setApplications] = useState(() => getApplications());
   const [questions, setQuestions] = useState(() => getQuestions());
@@ -51,8 +59,17 @@ export default function App() {
       setQuestions(result.questions);
       setQuestionsSyncStatus(result.synced ? 'synced' : 'offline');
     });
+
+    const handleRouteChange = () => {
+      setPage(getInitialPage());
+    };
+    window.addEventListener('popstate', handleRouteChange);
+    window.addEventListener('hashchange', handleRouteChange);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('popstate', handleRouteChange);
+      window.removeEventListener('hashchange', handleRouteChange);
     };
   }, []);
 
@@ -99,6 +116,12 @@ export default function App() {
 
   const handleNavClick = (targetPage) => {
     setPage(targetPage);
+    if (typeof window !== 'undefined') {
+      const nextUrl = targetPage === 'admin' ? '/admin' : '/';
+      if (window.location.pathname !== nextUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
     if (targetPage === 'form' || targetPage === 'questions' || targetPage === 'admin') {
       refreshQuestions();
     }
@@ -116,7 +139,6 @@ export default function App() {
           : `${activeQuestionsCount} សំនួរក្នុងការសម្ភាសន៍`,
       icon: HelpCircle,
     },
-    { id: 'admin', label: 'Admin Dashboard', icon: LayoutDashboard },
   ];
 
   return (
@@ -186,7 +208,6 @@ export default function App() {
             application={lastSubmitted}
             telegramResult={lastTelegramResult}
             onSubmitAnother={() => handleNavClick('form')}
-            onGoToAdmin={() => handleNavClick('admin')}
           />
         )}
 

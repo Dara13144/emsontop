@@ -13,7 +13,6 @@ export default function SuccessPage({
   application,
   telegramResult,
   onSubmitAnother,
-  onGoToAdmin,
 }) {
   if (!application) return null;
 
