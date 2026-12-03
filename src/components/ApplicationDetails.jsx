@@ -110,21 +110,29 @@ export default function ApplicationDetails({
             </div>
           </dl>
 
-          {/* 8 Questions Answers Section */}
+          {/* Interview Questions Answers Section */}
           <div className="mt-6 border-t border-[#dadce0] pt-5">
             <h3 className="text-sm font-semibold text-[#202124]">
-              ចម្លើយ ៨ សំនួរក្នុងការសម្ភាសន៍ (Interview Responses)
+              ចម្លើយសំនួរក្នុងការសម្ភាសន៍ (Interview Responses)
             </h3>
             <div className="mt-3 space-y-3">
               {[
-                { title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ', ans: application.q1_reason },
-                { title: 'សំណួរទី ២៖ តើ Roleplay មានន័យដូចម្តេច?', ans: application.q2_experience },
-                { title: 'សំណួរទី ៣៖ ចូររៀបរាប់ពាក្យបច្ចេកទេសក្នុង Roleplay ឱ្យបាន ៥ ឡើងទៅ', ans: application.q3_scene_safety },
-                { title: 'សំណួរទី ៤៖ តើយល់យ៉ាងណាដែររវាងស្ថាប័នរដ្ឋ និង Gang?', ans: application.q4_conflict },
-                { title: 'សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ', ans: application.q5_time_commitment },
-                { title: 'សំណួរទី ៦៖ តើធ្លាប់បានដឹងអំពីច្បាប់ពេទ្យ ឬការដាក់ Bill ដែរទេ? (៣ ចំណុច)', ans: application.q6_teamwork },
-                { title: 'សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ត្រូវ ឬ ខុស?', ans: application.q7_rules_agreement },
-                { title: 'សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)', ans: application.citizenCommunication },
+                ...(Array.isArray(application.questionResponses) &&
+                application.questionResponses.length > 0
+                  ? application.questionResponses.map((r) => ({
+                      title: r.title,
+                      ans: r.answer,
+                    }))
+                  : [
+                      { title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ', ans: application.q1_reason },
+                      { title: 'សំណួរទី ២៖ តើ Roleplay មានន័យដូចម្តេច?', ans: application.q2_experience },
+                      { title: 'សំណួរទី ៣៖ ចូររៀបរាប់ពាក្យបច្ចេកទេសក្នុង Roleplay ឱ្យបាន ៥ ឡើងទៅ', ans: application.q3_scene_safety },
+                      { title: 'សំណួរទី ៤៖ តើយល់យ៉ាងណាដែររវាងស្ថាប័នរដ្ឋ និង Gang?', ans: application.q4_conflict },
+                      { title: 'សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ', ans: application.q5_time_commitment },
+                      { title: 'សំណួរទី ៦៖ តើធ្លាប់បានដឹងអំពីច្បាប់ពេទ្យ ឬការដាក់ Bill ដែរទេ? (៣ ចំណុច)', ans: application.q6_teamwork },
+                      { title: 'សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ត្រូវ ឬ ខុស?', ans: application.q7_rules_agreement },
+                      { title: 'សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)', ans: application.citizenCommunication },
+                    ]),
                 { title: '- សម្ភាសន៍ដោយ (Interviewer)', ans: application.interviewerName },
                 { title: '- ពិន្ទុក្នុងការសម្ភាសន៍ (Interview Score)', ans: application.interviewScore ? `${application.interviewScore}` : 'N/A' },
               ].map((item, idx) => (

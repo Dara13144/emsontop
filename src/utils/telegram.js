@@ -2,18 +2,38 @@ import { getTelegramConfig } from './storage';
 
 /**
  * Formats the application data into the Telegram notification format,
- * including both basic information and the 7 interview question answers.
+ * including basic information and all interview question answers.
  */
 export function formatTelegramMessage(app) {
+  const numberEmojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
+
+  let questionLines = [];
+  if (Array.isArray(app.questionResponses) && app.questionResponses.length > 0) {
+    questionLines = app.questionResponses
+      .filter((item) => Boolean(item?.answer))
+      .map((item, idx) => {
+        const badge = numberEmojis[idx] || `${idx + 1}.`;
+        return `${badge} **${item.title}:**\n${item.answer}`;
+      });
+  } else {
+    questionLines = [
+      app.q1_reason ? `1️⃣ **សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ:**\n${app.q1_reason}` : '',
+      app.q2_experience ? `2️⃣ **សំណួរទី ២៖ អត្ថន័យនៃ Roleplay:**\n${app.q2_experience}` : '',
+      app.q3_scene_safety ? `3️⃣ **សំណួរទី ៣៖ ពាក្យបច្ចេកទេសក្នុង Roleplay (៥ ឡើងទៅ):**\n${app.q3_scene_safety}` : '',
+      app.q4_conflict ? `4️⃣ **សំណួរទី ៤៖ រវាងស្ថាប័នរដ្ឋ និង Gang:**\n${app.q4_conflict}` : '',
+      app.q5_time_commitment ? `5️⃣ **សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ:**\n${app.q5_time_commitment}` : '',
+      app.q6_teamwork ? `6️⃣ **សំណួរទី ៦៖ ច្បាប់ពេទ្យ/ការដាក់ Bill (៣ ចំណុច):**\n${app.q6_teamwork}` : '',
+      app.q7_rules_agreement ? `7️⃣ **សំណួរទី ៧៖ ការគោរពនិងឱ្យតម្លៃថ្នាក់លើ (ត្រូវ ឬ ខុស):**\n${app.q7_rules_agreement}` : '',
+      app.citizenCommunication ? `8️⃣ **សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង:**\n${app.citizenCommunication}` : '',
+    ].filter(Boolean);
+  }
+
+  const questionCount = Array.isArray(app.questionResponses) && app.questionResponses.length > 0
+    ? app.questionResponses.length
+    : 8;
+
   const qSection = [
-    app.q1_reason ? `1️⃣ **សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ:**\n${app.q1_reason}` : '',
-    app.q2_experience ? `2️⃣ **សំណួរទី ២៖ អត្ថន័យនៃ Roleplay:**\n${app.q2_experience}` : '',
-    app.q3_scene_safety ? `3️⃣ **សំណួរទី ៣៖ ពាក្យបច្ចេកទេសក្នុង Roleplay (៥ ឡើងទៅ):**\n${app.q3_scene_safety}` : '',
-    app.q4_conflict ? `4️⃣ **សំណួរទី ៤៖ រវាងស្ថាប័នរដ្ឋ និង Gang:**\n${app.q4_conflict}` : '',
-    app.q5_time_commitment ? `5️⃣ **សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ:**\n${app.q5_time_commitment}` : '',
-    app.q6_teamwork ? `6️⃣ **សំណួរទី ៦៖ ច្បាប់ពេទ្យ/ការដាក់ Bill (៣ ចំណុច):**\n${app.q6_teamwork}` : '',
-    app.q7_rules_agreement ? `7️⃣ **សំណួរទី ៧៖ ការគោរពនិងឱ្យតម្លៃថ្នាក់លើ (ត្រូវ ឬ ខុស):**\n${app.q7_rules_agreement}` : '',
-    app.citizenCommunication ? `8️⃣ **សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង:**\n${app.citizenCommunication}` : '',
+    ...questionLines,
     app.interviewerName ? `✍️ **សម្ភាសន៍ដោយ:**\n${app.interviewerName}` : '',
     `⭐ **ពិន្ទុក្នុងការសម្ភាសន៍:**\n${app.interviewScore ? app.interviewScore : '0 / 10'}`,
   ]
@@ -40,7 +60,7 @@ export function formatTelegramMessage(app) {
 
 📅 Available Working Hours: ${app.workSchedule || 'N/A'}
 
-${qSection ? `━━━━━━━━━━━━━━━━━━\n\n📋 **ចម្លើយ ៨ សំនួរសម្ភាសន៍:**\n\n${qSection}\n` : ''}
+${qSection ? `━━━━━━━━━━━━━━━━━━\n\n📋 **ចម្លើយ ${questionCount} សំនួរសម្ភាសន៍:**\n\n${qSection}\n` : ''}
 ━━━━━━━━━━━━━━━━━━
 
 📌 Status: NEW APPLICATION

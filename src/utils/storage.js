@@ -84,7 +84,21 @@ export function saveTelegramConfig(config) {
   return sanitized;
 }
 
-export function exportApplicationsToCSV(applications) {
+export function exportApplicationsToCSV(applications, questions = []) {
+  const questionDefs =
+    Array.isArray(questions) && questions.length > 0
+      ? questions
+      : [
+          { id: 'q1_reason', title: 'Q1 Reason' },
+          { id: 'q2_experience', title: 'Q2 Experience' },
+          { id: 'q3_scene_safety', title: 'Q3 Scene Safety' },
+          { id: 'q4_conflict', title: 'Q4 Conflict' },
+          { id: 'q5_time_commitment', title: 'Q5 Time Commitment' },
+          { id: 'q6_teamwork', title: 'Q6 Teamwork' },
+          { id: 'q7_rules_agreement', title: 'Q7 Rules Agreement' },
+          { id: 'citizenCommunication', title: 'Q8 Citizen Communication' },
+        ];
+
   const headers = [
     'ID',
     'Name & ID',
@@ -95,14 +109,7 @@ export function exportApplicationsToCSV(applications) {
     'Play Time',
     'Work Shift',
     'Available Working Hours',
-    'Q1 Reason',
-    'Q2 Experience',
-    'Q3 Scene Safety',
-    'Q4 Conflict',
-    'Q5 Time Commitment',
-    'Q6 Teamwork',
-    'Q7 Rules Agreement',
-    'Q8 Citizen Communication',
+    ...questionDefs.map((q) => q.title),
     'Interviewer / សម្ភាសន៍ដោយ',
     'Interview Score / ពិន្ទុក្នុងការសម្ភាសន៍',
     'Status',
@@ -117,29 +124,31 @@ export function exportApplicationsToCSV(applications) {
     return str;
   };
 
-  const rows = applications.map((app) => [
-    app.id,
-    app.nameAndId,
-    app.gender,
-    app.age,
-    app.throatClarity || '-',
-    app.gangInfo || '-',
-    app.playTime || '-',
-    app.workShift,
-    app.workSchedule || '-',
-    app.q1_reason || '-',
-    app.q2_experience || '-',
-    app.q3_scene_safety || '-',
-    app.q4_conflict || '-',
-    app.q5_time_commitment || '-',
-    app.q6_teamwork || '-',
-    app.q7_rules_agreement || '-',
-    app.citizenCommunication || '-',
-    app.interviewerName || '-',
-    app.interviewScore ? `${app.interviewScore}/10` : '-',
-    app.status,
-    app.submittedAt,
-  ]);
+  const rows = applications.map((app) => {
+    const responseMap = {};
+    if (Array.isArray(app.questionResponses)) {
+      app.questionResponses.forEach((r) => {
+        if (r?.id) responseMap[r.id] = r.answer;
+      });
+    }
+
+    return [
+      app.id,
+      app.nameAndId,
+      app.gender,
+      app.age,
+      app.throatClarity || '-',
+      app.gangInfo || '-',
+      app.playTime || '-',
+      app.workShift,
+      app.workSchedule || '-',
+      ...questionDefs.map((q) => responseMap[q.id] || app[q.id] || app.answers?.[q.id] || '-'),
+      app.interviewerName || '-',
+      app.interviewScore || '-',
+      app.status,
+      app.submittedAt,
+    ];
+  });
 
   const csvContent = [headers, ...rows]
     .map((row) => row.map(escapeCsv).join(','))

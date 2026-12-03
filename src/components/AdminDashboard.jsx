@@ -1,50 +1,192 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  ClipboardList,
   Download,
+  Edit3,
   Eye,
   Filter,
+  HelpCircle,
+  Plus,
+  RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   Users,
-  Sparkles,
   Wifi,
   WifiOff,
+  X,
 } from 'lucide-react';
 import { exportApplicationsToCSV } from '../utils/storage';
+import { DEFAULT_RADIO_OPTIONS } from '../utils/questions';
+
+const EMPTY_QUESTION_FORM = {
+  id: '',
+  title: '',
+  subtitle: '',
+  purpose: '',
+  tip: '',
+  optionsText: DEFAULT_RADIO_OPTIONS.join(', '),
+  enabled: true,
+};
+
+const STATUS_BADGE_CLASSES = {
+  NEW: 'bg-red-100 text-[#ff0000]',
+  INTERVIEWING: 'bg-amber-100 text-amber-800',
+  PASSED: 'bg-emerald-100 text-emerald-700',
+  FAILED: 'bg-gray-200 text-gray-700',
+};
 
 export default function AdminDashboard({
   applications,
   telegramConfig,
+  questions,
+  onSaveQuestions,
+  onResetQuestions,
+  onUpdateStatus,
   onViewDetails,
   onDeleteApplication,
   onGoToSettings,
 }) {
+  const [activeTab, setActiveTab] = useState('applications'); // 'applications' | 'questions'
+
+  // Applications tab states
   const [search, setSearch] = useState('');
   const [genderFilter, setGenderFilter] = useState('ALL');
   const [shiftFilter, setShiftFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [deleteTarget, setDeleteTarget] = useState(null);
+
+  // Questions tab states
+  const [questionModalOpen, setQuestionModalOpen] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [questionForm, setQuestionForm] = useState(EMPTY_QUESTION_FORM);
+  const [questionError, setQuestionError] = useState('');
+  const [deleteQuestionIdx, setDeleteQuestionIdx] = useState(null);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [savedNotice, setSavedNotice] = useState('');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return applications.filter((app) => {
       const matchesSearch =
         !q ||
-        app.nameAndId.toLowerCase().includes(q) ||
+        (app.nameAndId || '').toLowerCase().includes(q) ||
         (app.gangInfo || '').toLowerCase().includes(q) ||
-        app.id.toLowerCase().includes(q);
+        (app.interviewerName || '').toLowerCase().includes(q) ||
+        (app.id || '').toLowerCase().includes(q);
       const matchesGender =
         genderFilter === 'ALL' || app.gender === genderFilter;
       const matchesShift =
         shiftFilter === 'ALL' || app.workShift === shiftFilter;
-      return matchesSearch && matchesGender && matchesShift;
+      const matchesStatus =
+        statusFilter === 'ALL' || app.status === statusFilter;
+      return matchesSearch && matchesGender && matchesShift && matchesStatus;
     });
-  }, [applications, search, genderFilter, shiftFilter]);
+  }, [applications, search, genderFilter, shiftFilter, statusFilter]);
 
   const totalCount = applications.length;
   const newCount = applications.filter((a) => a.status === 'NEW').length;
+  const passedCount = applications.filter((a) => a.status === 'PASSED').length;
+  const activeQuestionsCount = questions.filter((q) => q.enabled !== false).length;
 
   const isTelegramLive =
     !telegramConfig.demoMode && Boolean(telegramConfig.TELEGRAM_API_ENDPOINT);
+
+  const showToast = (msg) => {
+    setSavedNotice(msg);
+    setTimeout(() => setSavedNotice(''), 3000);
+  };
+
+  const openAddQuestion = () => {
+    setEditingIndex(null);
+    setQuestionForm({
+      ...EMPTY_QUESTION_FORM,
+      title: `សំណួរទី ${questions.length + 1}៖ `,
+    });
+    setQuestionError('');
+    setQuestionModalOpen(true);
+  };
+
+  const openEditQuestion = (idx) => {
+    const q = questions[idx];
+    setEditingIndex(idx);
+    setQuestionForm({
+      id: q.id,
+      title: q.title || '',
+      subtitle: q.subtitle || '',
+      purpose: q.purpose || '',
+      tip: q.tip || '',
+      optionsText: (q.options || DEFAULT_RADIO_OPTIONS).join(', '),
+      enabled: q.enabled !== false,
+    });
+    setQuestionError('');
+    setQuestionModalOpen(true);
+  };
+
+  const handleSaveQuestionModal = (e) => {
+    e.preventDefault();
+    const title = questionForm.title.trim();
+    if (!title) {
+      setQuestionError('សូមបញ្ចូលចំណងជើងសំណួរ (Question title is required)');
+      return;
+    }
+
+    const parsedOptions = questionForm.optionsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const newItem = {
+      id: questionForm.id || `q_custom_${Date.now()}`,
+      title,
+      subtitle: questionForm.subtitle.trim(),
+      purpose: questionForm.purpose.trim(),
+      tip: questionForm.tip.trim(),
+      options: parsedOptions.length > 0 ? parsedOptions : [...DEFAULT_RADIO_OPTIONS],
+      iconKey: 'help',
+      enabled: questionForm.enabled,
+    };
+
+    const updated = [...questions];
+    if (editingIndex !== null) {
+      updated[editingIndex] = { ...updated[editingIndex], ...newItem };
+      showToast('បានកែប្រែសំណួរដោយជោគជ័យ!');
+    } else {
+      updated.push(newItem);
+      showToast('បានបន្ថែមសំណួរថ្មីដោយជោគជ័យ!');
+    }
+
+    onSaveQuestions(updated);
+    setQuestionModalOpen(false);
+  };
+
+  const handleMoveQuestion = (idx, direction) => {
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= questions.length) return;
+    const updated = [...questions];
+    [updated[idx], updated[targetIdx]] = [updated[targetIdx], updated[idx]];
+    onSaveQuestions(updated);
+    showToast('បានផ្លាស់ប្តូរលំដាប់សំណួរ!');
+  };
+
+  const handleToggleQuestion = (idx) => {
+    const updated = questions.map((q, i) =>
+      i === idx ? { ...q, enabled: q.enabled === false } : q
+    );
+    onSaveQuestions(updated);
+    showToast('បានកែប្រែស្ថានភាពសំណួរ!');
+  };
+
+  const handleDeleteQuestionConfirm = () => {
+    if (deleteQuestionIdx === null) return;
+    const updated = questions.filter((_, i) => i !== deleteQuestionIdx);
+    onSaveQuestions(updated);
+    setDeleteQuestionIdx(null);
+    showToast('បានលុបសំណួរចេញពីប្រព័ន្ធ!');
+  };
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 pb-10 animate-fade-in">
@@ -52,10 +194,10 @@ export default function AdminDashboard({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dadce0] bg-white p-5 shadow-sm">
         <div>
           <h2 className="text-xl font-semibold text-[#202124]">
-            Admin Dashboard / ផ្ទាំងគ្រប់គ្រង
+            Admin Dashboard / ផ្ទាំងគ្រប់គ្រងប្រព័ន្ធ
           </h2>
           <p className="text-sm text-[#5f6368]">
-            Manage EMS CV applications stored in localStorage
+            គ្រប់គ្រងបេក្ខជនដាក់ពាក្យ និងសំណួរសម្ភាសន៍ទាំងអស់នៅលើ Website
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +225,7 @@ export default function AdminDashboard({
 
           <button
             type="button"
-            onClick={() => exportApplicationsToCSV(filtered)}
+            onClick={() => exportApplicationsToCSV(filtered, questions)}
             disabled={filtered.length === 0}
             className="inline-flex items-center gap-1.5 rounded bg-[#ff0000] px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-[#cc0000] disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -94,139 +236,381 @@ export default function AdminDashboard({
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="flex items-center justify-between rounded-lg border border-[#dadce0] bg-white p-5 shadow-sm">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="flex items-center justify-between rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm">
           <div>
-            <p className="text-xs font-medium text-[#5f6368] uppercase">
-              Total Applications
+            <p className="text-[11px] font-medium text-[#5f6368] uppercase">
+              Total / សរុប
             </p>
-            <p className="mt-1 text-3xl font-bold text-[#202124]">{totalCount}</p>
+            <p className="mt-1 text-2xl font-bold text-[#202124]">{totalCount}</p>
           </div>
-          <div className="rounded-full bg-red-50 p-3 text-[#ff0000]">
-            <Users className="h-6 w-6" />
+          <div className="rounded-full bg-red-50 p-2.5 text-[#ff0000]">
+            <Users className="h-5 w-5" />
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-lg border border-[#dadce0] bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm">
           <div>
-            <p className="text-xs font-medium text-[#5f6368] uppercase">
-              New Applications
+            <p className="text-[11px] font-medium text-[#5f6368] uppercase">
+              New / ថ្មី
             </p>
-            <p className="mt-1 text-3xl font-bold text-[#ff0000]">{newCount}</p>
+            <p className="mt-1 text-2xl font-bold text-[#ff0000]">{newCount}</p>
           </div>
-          <div className="rounded-full bg-red-50 p-3 text-[#ff0000]">
-            <Sparkles className="h-6 w-6" />
+          <div className="rounded-full bg-red-50 p-2.5 text-[#ff0000]">
+            <Sparkles className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm">
+          <div>
+            <p className="text-[11px] font-medium text-[#5f6368] uppercase">
+              Passed / ជាប់
+            </p>
+            <p className="mt-1 text-2xl font-bold text-emerald-600">{passedCount}</p>
+          </div>
+          <div className="rounded-full bg-emerald-50 p-2.5 text-emerald-600">
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm">
+          <div>
+            <p className="text-[11px] font-medium text-[#5f6368] uppercase">
+              Questions / សំនួរ
+            </p>
+            <p className="mt-1 text-2xl font-bold text-[#202124]">
+              {activeQuestionsCount}
+            </p>
+          </div>
+          <div className="rounded-full bg-blue-50 p-2.5 text-blue-600">
+            <HelpCircle className="h-5 w-5" />
           </div>
         </div>
       </div>
 
-      {/* Search & Filters */}
-      <div className="flex flex-col gap-3 rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5f6368]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by Name, ID, or Gang..."
-            className="w-full rounded border border-[#dadce0] py-2 pr-3 pl-9 text-sm outline-none focus:border-[#ff0000]"
-          />
-        </div>
+      {/* Sub-Tabs Switcher */}
+      <div className="flex flex-wrap gap-2 rounded-lg border border-[#dadce0] bg-white p-1.5 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setActiveTab('applications')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+            activeTab === 'applications'
+              ? 'bg-[#ff0000] text-white shadow-xs'
+              : 'text-[#5f6368] hover:bg-gray-100 hover:text-[#202124]'
+          }`}
+        >
+          <ClipboardList className="h-4 w-4" />
+          <span>បញ្ជីបេក្ខជន ({applications.length})</span>
+        </button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Filter className="h-4 w-4 text-[#5f6368]" />
-          <select
-            value={genderFilter}
-            onChange={(e) => setGenderFilter(e.target.value)}
-            className="rounded border border-[#dadce0] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
-          >
-            <option value="ALL">All Genders</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-          </select>
-
-          <select
-            value={shiftFilter}
-            onChange={(e) => setShiftFilter(e.target.value)}
-            className="rounded border border-[#dadce0] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
-          >
-            <option value="ALL">All Shifts</option>
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-            <option value="Morning + Afternoon">Morning + Afternoon</option>
-            <option value="Afternoon + Evening">Afternoon + Evening</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('questions')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+            activeTab === 'questions'
+              ? 'bg-[#ff0000] text-white shadow-xs'
+              : 'text-[#5f6368] hover:bg-gray-100 hover:text-[#202124]'
+          }`}
+        >
+          <HelpCircle className="h-4 w-4" />
+          <span>គ្រប់គ្រងសំណួរ ({questions.length})</span>
+        </button>
       </div>
 
-      {/* Applications Table */}
-      <div className="overflow-hidden rounded-lg border border-[#dadce0] bg-white shadow-sm">
-        {filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#5f6368]">
-            No applications found. Submit a form or adjust your filters.
+      {savedNotice && (
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{savedNotice}</span>
+        </div>
+      )}
+
+      {/* TAB 1: APPLICATIONS */}
+      {activeTab === 'applications' && (
+        <>
+          {/* Search & Filters */}
+          <div className="flex flex-col gap-3 rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5f6368]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by Name, ID, Gang, or Interviewer..."
+                className="w-full rounded border border-[#dadce0] py-2 pr-3 pl-9 text-sm outline-none focus:border-[#ff0000]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Filter className="h-4 w-4 text-[#5f6368]" />
+              <select
+                value={genderFilter}
+                onChange={(e) => setGenderFilter(e.target.value)}
+                className="rounded border border-[#dadce0] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+              >
+                <option value="ALL">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+
+              <select
+                value={shiftFilter}
+                onChange={(e) => setShiftFilter(e.target.value)}
+                className="rounded border border-[#dadce0] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+              >
+                <option value="ALL">All Shifts</option>
+                <option value="Morning">Morning</option>
+                <option value="Afternoon">Afternoon</option>
+                <option value="Evening">Evening</option>
+                <option value="Morning + Afternoon">Morning + Afternoon</option>
+                <option value="Afternoon + Evening">Afternoon + Evening</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="rounded border border-[#dadce0] bg-white px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="NEW">NEW</option>
+                <option value="INTERVIEWING">INTERVIEWING</option>
+                <option value="PASSED">PASSED</option>
+                <option value="FAILED">FAILED</option>
+              </select>
+            </div>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#dadce0] bg-gray-50 text-xs font-semibold text-[#5f6368] uppercase">
-                <tr>
-                  <th className="px-4 py-3">ID</th>
-                  <th className="px-4 py-3">Name &amp; ID</th>
-                  <th className="px-4 py-3">Gender</th>
-                  <th className="px-4 py-3">Age</th>
-                  <th className="px-4 py-3">Work Shift</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#dadce0]">
-                {filtered.map((app) => (
-                  <tr key={app.id} className="hover:bg-red-50/30">
-                    <td className="px-4 py-3 font-mono text-xs text-[#5f6368]">
-                      {app.id}
-                    </td>
-                    <td className="px-4 py-3 font-medium text-[#202124]">
-                      {app.nameAndId}
-                    </td>
-                    <td className="px-4 py-3 text-[#5f6368]">{app.gender}</td>
-                    <td className="px-4 py-3 text-[#5f6368]">{app.age}</td>
-                    <td className="px-4 py-3 text-[#5f6368]">{app.workShift}</td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-[#ff0000]">
-                        {app.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => onViewDetails(app)}
-                          className="rounded p-1.5 text-[#5f6368] transition hover:bg-gray-100 hover:text-[#202124]"
-                          title="View Details"
+
+          {/* Applications Table */}
+          <div className="overflow-hidden rounded-lg border border-[#dadce0] bg-white shadow-sm">
+            {filtered.length === 0 ? (
+              <div className="p-10 text-center text-sm text-[#5f6368]">
+                No applications found. Submit a form or adjust your filters.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-[#dadce0] bg-gray-50 text-xs font-semibold text-[#5f6368] uppercase">
+                    <tr>
+                      <th className="px-4 py-3">ID</th>
+                      <th className="px-4 py-3">Name &amp; ID</th>
+                      <th className="px-4 py-3">បំពង់ក</th>
+                      <th className="px-4 py-3">Work Shift</th>
+                      <th className="px-4 py-3">ពិន្ទុ</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#dadce0]">
+                    {filtered.map((app) => (
+                      <tr key={app.id} className="hover:bg-red-50/30">
+                        <td className="px-4 py-3 font-mono text-xs text-[#5f6368]">
+                          {app.id}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-medium text-[#202124]">
+                            {app.nameAndId}
+                          </div>
+                          <div className="text-xs text-[#5f6368]">
+                            {app.gender} · {app.age} yrs
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-[#5f6368]">
+                          {app.throatClarity || '—'}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-[#5f6368]">
+                          {app.workShift}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-[#202124]">
+                          {app.interviewScore || '—'}
+                        </td>
+                        <td className="px-4 py-3">
+                          <select
+                            value={app.status || 'NEW'}
+                            onChange={(e) => onUpdateStatus(app.id, e.target.value)}
+                            className={`rounded-full px-2.5 py-1 text-xs font-semibold outline-none cursor-pointer ${
+                              STATUS_BADGE_CLASSES[app.status] || STATUS_BADGE_CLASSES.NEW
+                            }`}
+                          >
+                            <option value="NEW">NEW</option>
+                            <option value="INTERVIEWING">INTERVIEWING</option>
+                            <option value="PASSED">PASSED</option>
+                            <option value="FAILED">FAILED</option>
+                          </select>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => onViewDetails(app)}
+                              className="rounded p-1.5 text-[#5f6368] transition hover:bg-gray-100 hover:text-[#202124]"
+                              title="View Details"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(app)}
+                              className="rounded p-1.5 text-[#5f6368] transition hover:bg-red-50 hover:text-[#d93025]"
+                              title="Delete Application"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* TAB 2: MANAGE INTERVIEW QUESTIONS */}
+      {activeTab === 'questions' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm">
+            <div>
+              <h3 className="text-base font-semibold text-[#202124]">
+                ការគ្រប់គ្រងសំណួរសម្ភាសន៍ (Manage Interview Questions)
+              </h3>
+              <p className="text-xs text-[#5f6368]">
+                រាល់ការបន្ថែម កែប្រែ ឬលុប នឹងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិលើ Form, ទំព័រសំណួរ, ពិន្ទុ (0–10), Telegram និង CSV។
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmResetOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded border border-[#dadce0] bg-white px-3 py-2 text-xs font-medium text-[#5f6368] transition hover:bg-gray-50 hover:text-[#202124]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>ស្តារសំណួរដើមវិញ</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={openAddQuestion}
+                className="inline-flex items-center gap-1.5 rounded bg-[#ff0000] px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-[#cc0000]"
+              >
+                <Plus className="h-4 w-4" />
+                <span>បន្ថែមសំណួរថ្មី</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {questions.map((q, idx) => {
+              const isEnabled = q.enabled !== false;
+              return (
+                <div
+                  key={q.id}
+                  className={`rounded-lg border bg-white p-4 shadow-sm transition ${
+                    isEnabled ? 'border-[#dadce0]' : 'border-gray-200 bg-gray-50/70 opacity-75'
+                  }`}
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-red-50 px-2 text-xs font-bold text-[#ff0000]">
+                          #{idx + 1}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            isEnabled
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : 'bg-gray-200 text-gray-600'
+                          }`}
                         >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(app)}
-                          className="rounded p-1.5 text-[#5f6368] transition hover:bg-red-50 hover:text-[#d93025]"
-                          title="Delete Application"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          {isEnabled ? 'កំពុងបង្ហាញ (Active)' : 'បានបិទ (Hidden)'}
+                        </span>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
 
-      {/* Delete Confirmation Modal */}
+                      <h4 className="text-sm font-semibold text-[#202124] sm:text-base">
+                        {q.title}
+                      </h4>
+                      {q.subtitle && (
+                        <p className="text-xs text-[#5f6368]">{q.subtitle}</p>
+                      )}
+                      {q.purpose && (
+                        <p className="text-xs text-[#5f6368]">
+                          <span className="font-semibold text-red-600">🎯 គោលបំណង៖</span>{' '}
+                          {q.purpose}
+                        </p>
+                      )}
+                      {q.tip && (
+                        <p className="text-xs text-[#3c4043]">
+                          <span className="font-semibold text-emerald-600">💡 គន្លឹះឆ្លើយ៖</span>{' '}
+                          {q.tip}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="text-[11px] text-[#5f6368]">ជម្រើស៖</span>
+                        {(q.options || DEFAULT_RADIO_OPTIONS).map((opt) => (
+                          <span
+                            key={opt}
+                            className="rounded border border-[#dadce0] bg-gray-50 px-2 py-0.5 text-[11px] font-medium text-[#202124]"
+                          >
+                            {opt}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleMoveQuestion(idx, -1)}
+                        disabled={idx === 0}
+                        className="rounded border border-[#dadce0] p-1.5 text-[#5f6368] hover:bg-gray-100 disabled:opacity-40"
+                        title="Move Up"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveQuestion(idx, 1)}
+                        disabled={idx === questions.length - 1}
+                        className="rounded border border-[#dadce0] p-1.5 text-[#5f6368] hover:bg-gray-100 disabled:opacity-40"
+                        title="Move Down"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleQuestion(idx)}
+                        className="rounded border border-[#dadce0] px-2.5 py-1.5 text-xs font-medium text-[#202124] hover:bg-gray-100"
+                      >
+                        {isEnabled ? 'បិទ' : 'បើក'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditQuestion(idx)}
+                        className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        <span>កែប្រែ</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteQuestionIdx(idx)}
+                        className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-[#d93025] hover:bg-red-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>លុប</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Delete Application Confirmation Modal */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl animate-fade-in">
@@ -257,6 +641,207 @@ export default function AdminDashboard({
                 className="rounded bg-[#d93025] px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
               >
                 Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add/Edit Question Modal */}
+      {questionModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl animate-fade-in max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#dadce0] pb-3">
+              <h3 className="text-base font-semibold text-[#202124]">
+                {editingIndex !== null
+                  ? 'កែប្រែសំណួរសម្ភាសន៍ (Edit Question)'
+                  : 'បន្ថែមសំណួរសម្ភាសន៍ថ្មី (Add New Question)'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setQuestionModalOpen(false)}
+                className="rounded p-1 text-[#5f6368] hover:bg-gray-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveQuestionModal} className="mt-4 space-y-4">
+              {questionError && (
+                <p className="rounded bg-red-50 px-3 py-2 text-xs text-[#d93025]">
+                  {questionError}
+                </p>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  ចំណងជើងសំណួរ (Question Title) <span className="text-[#d93025]">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={questionForm.title}
+                  onChange={(e) =>
+                    setQuestionForm((prev) => ({ ...prev, title: e.target.value }))
+                  }
+                  placeholder="ឧទាហរណ៍៖ សំណួរទី ៩៖ ..."
+                  className="mt-1.5 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  ពាក្យពន្យល់ក្រោមសំណួរ (Subtitle / Hint)
+                </label>
+                <input
+                  type="text"
+                  value={questionForm.subtitle}
+                  onChange={(e) =>
+                    setQuestionForm((prev) => ({ ...prev, subtitle: e.target.value }))
+                  }
+                  placeholder="(ការពន្យល់បន្ថែមលើ Form)"
+                  className="mt-1.5 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  🎯 គោលបំណងនៃសំណួរ (Purpose)
+                </label>
+                <input
+                  type="text"
+                  value={questionForm.purpose}
+                  onChange={(e) =>
+                    setQuestionForm((prev) => ({ ...prev, purpose: e.target.value }))
+                  }
+                  placeholder="បង្ហាញលើទំព័រមគ្គុទ្ទេសក៍សំណួរ"
+                  className="mt-1.5 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  💡 គន្លឹះឆ្លើយ (Answer Tip)
+                </label>
+                <textarea
+                  rows="2"
+                  value={questionForm.tip}
+                  onChange={(e) =>
+                    setQuestionForm((prev) => ({ ...prev, tip: e.target.value }))
+                  }
+                  placeholder="គន្លឹះសម្រាប់បេក្ខជនត្រៀមឆ្លើយ"
+                  className="mt-1.5 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  ជម្រើស Radio (ដាក់ក្បៀស , ផ្តាច់គ្នា)
+                </label>
+                <input
+                  type="text"
+                  value={questionForm.optionsText}
+                  onChange={(e) =>
+                    setQuestionForm((prev) => ({ ...prev, optionsText: e.target.value }))
+                  }
+                  placeholder="ត្រូវ, ខុស, ពាក់កណ្តាល"
+                  className="mt-1.5 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                />
+              </div>
+
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#202124]">
+                <input
+                  type="checkbox"
+                  checked={questionForm.enabled}
+                  onChange={(e) =>
+                    setQuestionForm((prev) => ({ ...prev, enabled: e.target.checked }))
+                  }
+                  className="h-4 w-4 accent-[#ff0000]"
+                />
+                <span>បង្ហាញសំណួរនេះលើ Application Form (Active)</span>
+              </label>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setQuestionModalOpen(false)}
+                  className="rounded px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-gray-100"
+                >
+                  បោះបង់
+                </button>
+                <button
+                  type="submit"
+                  className="rounded bg-[#ff0000] px-5 py-2 text-xs font-medium text-white shadow-sm hover:bg-[#cc0000]"
+                >
+                  រក្សាទុក (Save)
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Question Confirmation Modal */}
+      {deleteQuestionIdx !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl animate-fade-in">
+            <h3 className="text-base font-semibold text-[#202124]">
+              លុបសំណួរនេះ? (Delete Question?)
+            </h3>
+            <p className="mt-2 text-xs text-[#5f6368]">
+              តើអ្នកប្រាកដជាចង់លុបសំណួរ{' '}
+              <span className="font-semibold text-[#202124]">
+                {questions[deleteQuestionIdx]?.title}
+              </span>{' '}
+              មែនទេ?
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteQuestionIdx(null)}
+                className="rounded px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-gray-100"
+              >
+                បោះបង់
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteQuestionConfirm}
+                className="rounded bg-[#d93025] px-4 py-2 text-xs font-medium text-white hover:bg-red-700"
+              >
+                លុប (Delete)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reset Default Questions Confirmation Modal */}
+      {confirmResetOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl animate-fade-in">
+            <h3 className="text-base font-semibold text-[#202124]">
+              ស្តារសំណួរដើមវិញ?
+            </h3>
+            <p className="mt-2 text-xs text-[#5f6368]">
+              សំណួរទាំងអស់នឹងត្រឡប់ទៅសំណួរគំរូដើមទាំង ៨ វិញ។ តើអ្នកយល់ព្រមទេ?
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmResetOpen(false)}
+                className="rounded px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-gray-100"
+              >
+                បោះបង់
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onResetQuestions();
+                  setConfirmResetOpen(false);
+                  showToast('បានស្តារសំណួរដើមទាំង ៨ វិញដោយជោគជ័យ!');
+                }}
+                className="rounded bg-[#ff0000] px-4 py-2 text-xs font-medium text-white hover:bg-[#cc0000]"
+              >
+                ស្តារឡើងវិញ
               </button>
             </div>
           </div>

@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
+import { AlertCircle, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
 import EmsBanner from './EmsBanner';
 import { saveApplication } from '../utils/storage';
 import { sendApplicationToTelegram } from '../utils/telegram';
 import { calculateRadioInterviewScore } from '../utils/scoring';
+import { DEFAULT_INTERVIEW_QUESTIONS } from '../utils/questions';
 
 const INITIAL_FORM = {
   nameAndId: '',
@@ -14,15 +15,8 @@ const INITIAL_FORM = {
   playTime: '',
   workShift: '',
   workSchedule: '',
-  q1_reason: '',
-  q2_experience: '',
-  q3_scene_safety: '',
-  q4_conflict: '',
-  q5_time_commitment: '',
-  q6_teamwork: '',
-  q7_rules_agreement: '',
+  answers: {},
   interviewerName: '',
-  citizenCommunication: '',
   interviewScore: '',
 };
 
@@ -37,32 +31,36 @@ const WORK_SHIFT_OPTIONS = [
   { value: 'Other', label: 'Other / ផ្សេងៗ' },
 ];
 
-export default function ApplicationForm({ onSuccess }) {
+export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVIEW_QUESTIONS }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
-  // Calculate interview score 0 to 10 from radio selections (ត្រូវ, ខុស, ពាក់កណ្តាល)
+  const activeQuestions = useMemo(
+    () => (Array.isArray(questions) ? questions : DEFAULT_INTERVIEW_QUESTIONS).filter((q) => q.enabled !== false),
+    [questions]
+  );
+
+  // Calculate interview score 0 to 10 dynamically from radio selections (ត្រូវ, ខុស, ពាក់កណ្តាល)
   const currentEvaluation = useMemo(() => {
-    return calculateRadioInterviewScore(form);
-  }, [
-    form.q1_reason,
-    form.q2_experience,
-    form.q3_scene_safety,
-    form.q4_conflict,
-    form.q5_time_commitment,
-    form.q6_teamwork,
-    form.q7_rules_agreement,
-    form.citizenCommunication,
-  ]);
+    return calculateRadioInterviewScore(form.answers, activeQuestions);
+  }, [form.answers, activeQuestions]);
 
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
     }
+    if (submitError) setSubmitError('');
+  };
+
+  const handleAnswerChange = (questionId, value) => {
+    setForm((prev) => ({
+      ...prev,
+      answers: { ...prev.answers, [questionId]: value },
+    }));
     if (submitError) setSubmitError('');
   };
 
@@ -99,6 +97,12 @@ export default function ApplicationForm({ onSuccess }) {
     setSubmitError('');
 
     try {
+      const questionResponses = activeQuestions.map((q) => ({
+        id: q.id,
+        title: q.title,
+        answer: (form.answers[q.id] || '').trim(),
+      }));
+
       const payload = {
         nameAndId: form.nameAndId.trim(),
         gender: form.gender,
@@ -108,15 +112,17 @@ export default function ApplicationForm({ onSuccess }) {
         playTime: form.playTime,
         workShift: form.workShift,
         workSchedule: form.workSchedule.trim(),
-        q1_reason: form.q1_reason.trim(),
-        q2_experience: form.q2_experience.trim(),
-        q3_scene_safety: form.q3_scene_safety.trim(),
-        q4_conflict: form.q4_conflict.trim(),
-        q5_time_commitment: form.q5_time_commitment.trim(),
-        q6_teamwork: form.q6_teamwork.trim(),
-        q7_rules_agreement: form.q7_rules_agreement.trim(),
+        answers: { ...form.answers },
+        questionResponses,
+        q1_reason: (form.answers.q1_reason || '').trim(),
+        q2_experience: (form.answers.q2_experience || '').trim(),
+        q3_scene_safety: (form.answers.q3_scene_safety || '').trim(),
+        q4_conflict: (form.answers.q4_conflict || '').trim(),
+        q5_time_commitment: (form.answers.q5_time_commitment || '').trim(),
+        q6_teamwork: (form.answers.q6_teamwork || '').trim(),
+        q7_rules_agreement: (form.answers.q7_rules_agreement || '').trim(),
+        citizenCommunication: (form.answers.citizenCommunication || '').trim(),
         interviewerName: form.interviewerName.trim(),
-        citizenCommunication: form.citizenCommunication.trim(),
       };
 
       // Set real calculated interview score from 0 to 10
@@ -397,12 +403,12 @@ export default function ApplicationForm({ onSuccess }) {
           />
         </div>
 
-        {/* SECTION 2: 8 INTERVIEW QUESTIONS */}
+        {/* SECTION 2: DYNAMIC INTERVIEW QUESTIONS */}
         <div className="rounded-lg border-l-4 border-red-600 bg-red-50 p-4 shadow-sm">
           <div className="flex items-center gap-2 text-red-700">
             <HelpCircle className="h-5 w-5 shrink-0" />
             <h3 className="text-sm font-bold uppercase tracking-wider">
-              ផ្នែកទី ២៖ ៨ សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
+              ផ្នែកទី ២៖ {activeQuestions.length} សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
             </h3>
           </div>
           <p className="mt-1 text-xs text-red-600">
@@ -410,213 +416,35 @@ export default function ApplicationForm({ onSuccess }) {
           </p>
         </div>
 
-        {/* Q1 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ហេតុអ្វីបានជាអ្នកជ្រើសរើសការងារជាគ្រូពេទ្យសង្គ្រោះបន្ទាន់?)
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="q1_reason"
-                  value={opt}
-                  checked={form.q1_reason === opt}
-                  onChange={(e) => handleChange('q1_reason', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
+        {activeQuestions.map((q) => (
+          <div key={q.id} className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
+            <label className="block text-base font-medium text-[#202124]">
+              {q.title}
+            </label>
+            {q.subtitle && (
+              <p className="mt-0.5 text-xs text-[#5f6368]">{q.subtitle}</p>
+            )}
+            <div className="mt-4 space-y-3">
+              {(q.options && q.options.length > 0 ? q.options : ['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល']).map((opt) => (
+                <label
+                  key={opt}
+                  className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]"
+                >
+                  <input
+                    type="radio"
+                    name={`question_${q.id}`}
+                    value={opt}
+                    checked={(form.answers[q.id] || '') === opt}
+                    onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    disabled={isSubmitting}
+                    className="h-4 w-4 accent-[#ff0000]"
+                  />
+                  <span>{opt}</span>
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Q2 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ២៖ តើ Roleplay មានន័យដូចម្តេច?
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ការយល់ដឹងរបស់អ្នកអំពីពាក្យថា Roleplay ក្នុងសង្គម FiveM / ហ្គេម)
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="q2_experience"
-                  value={opt}
-                  checked={form.q2_experience === opt}
-                  onChange={(e) => handleChange('q2_experience', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Q3 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៣៖ ចូររៀបរាប់ពាក្យបច្ចេកទេសក្នុង Roleplay ឱ្យបាន ៥ ឡើងទៅ
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ឧទាហរណ៍៖ IC, OOC, RDM, VDM, Fail RP, Metagaming, Fear RP, Powergaming...)
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="q3_scene_safety"
-                  value={opt}
-                  checked={form.q3_scene_safety === opt}
-                  onChange={(e) => handleChange('q3_scene_safety', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Q4 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៤៖ តើយល់យ៉ាងណាដែររវាងស្ថាប័នរដ្ឋ និង Gang?
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ការបែងចែកតួនាទីអព្យាក្រឹត្យរបស់គ្រូពេទ្យរវាងស្ថាប័នរដ្ឋ និងក្រុម Gang ក្នុងក្រុង)
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="q4_conflict"
-                  value={opt}
-                  checked={form.q4_conflict === opt}
-                  onChange={(e) => handleChange('q4_conflict', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Q5 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៥៖ របៀបការពារខ្លួនក្នុងហេតុការណ៍ផ្សេងៗ
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            (Scene Safety និងវិធានការការពារអាយុជីវិតខ្លួនឯងនៅពេលចុះជួយសង្គ្រោះ)
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="q5_time_commitment"
-                  value={opt}
-                  checked={form.q5_time_commitment === opt}
-                  onChange={(e) => handleChange('q5_time_commitment', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Q6 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៦៖ តើធ្លាប់បានដឹងអំពីច្បាប់ពេទ្យ ឬការដាក់ Bill ដែរទេ? (យ៉ាងតិចណាស់ឱ្យបាន ៣ ចំណុច)
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ច្បាប់ទូទៅក្នុងពេទ្យ ឬនីតិវិធីនៃការចេញថ្លៃសេវា/Bill ព្យាបាល)
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="q6_teamwork"
-                  value={opt}
-                  checked={form.q6_teamwork === opt}
-                  onChange={(e) => handleChange('q6_teamwork', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Q7 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៧៖ តើការត្រូវតែគោរព និងឱ្យតម្លៃថ្នាក់លើ ឧ.(មេ ឬ អ្នកដែលមានតំណែងធំជាងយើង) ត្រូវ ឬ ខុស?
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            (ការគោរពវិន័យផ្ទៃក្នុង ឋានានុក្រម និងក្រមសីលធម៌ក្នុងស្ថាប័ន)
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="q7_rules_agreement"
-                  value={opt}
-                  checked={form.q7_rules_agreement === opt}
-                  onChange={(e) => handleChange('q7_rules_agreement', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Q8 */}
-        <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
-          <label className="block text-base font-medium text-[#202124]">
-            សំណួរទី ៨៖ ការនិយាយស្តីជាមួយប្រជាជនក្នុងក្រុង (Communication with Citizens)
-          </label>
-          <p className="mt-0.5 text-xs text-[#5f6368]">
-            សុជីវធម៌ ពាក្យសំដីគួរសម ការគោរព និងឥរិយាបថពេលទាក់ទងជាមួយប្រជាជនក្នុងក្រុង
-          </p>
-          <div className="mt-4 space-y-3">
-            {['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'].map((opt) => (
-              <label key={opt} className="flex cursor-pointer items-center gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="citizenCommunication"
-                  value={opt}
-                  checked={form.citizenCommunication === opt}
-                  onChange={(e) => handleChange('citizenCommunication', e.target.value)}
-                  disabled={isSubmitting}
-                  className="h-4 w-4 accent-[#ff0000]"
-                />
-                <span>{opt}</span>
-              </label>
-            ))}
-          </div>
-        </div>
+        ))}
 
         {/* Interviewer Name / សម្ភាសន៍ដោយ */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">

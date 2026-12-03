@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
-  Ambulance,
   ClipboardList,
   HelpCircle,
+  LayoutDashboard,
 } from 'lucide-react';
 import ApplicationForm from './components/ApplicationForm';
 import SuccessPage from './components/SuccessPage';
@@ -14,11 +14,18 @@ import {
   deleteApplication,
   getApplications,
   getTelegramConfig,
+  updateApplicationStatus,
 } from './utils/storage';
+import {
+  getQuestions,
+  resetDefaultQuestions,
+  saveQuestions,
+} from './utils/questions';
 
 export default function App() {
-  const [page, setPage] = useState('form'); // 'form' | 'success' | 'admin' | 'details' | 'settings'
+  const [page, setPage] = useState('form'); // 'form' | 'questions' | 'success' | 'admin' | 'details' | 'settings'
   const [applications, setApplications] = useState(() => getApplications());
+  const [questions, setQuestions] = useState(() => getQuestions());
   const [telegramConfig, setTelegramConfig] = useState(() => getTelegramConfig());
   const [lastSubmitted, setLastSubmitted] = useState(null);
   const [lastTelegramResult, setLastTelegramResult] = useState(null);
@@ -40,9 +47,37 @@ export default function App() {
     }
   };
 
+  const handleUpdateStatus = (id, status) => {
+    const updated = updateApplicationStatus(id, status);
+    setApplications(updated);
+    if (selectedApp?.id === id) {
+      setSelectedApp((prev) => (prev ? { ...prev, status } : prev));
+    }
+  };
+
+  const handleSaveQuestions = (updatedQuestions) => {
+    const saved = saveQuestions(updatedQuestions);
+    setQuestions(saved);
+  };
+
+  const handleResetQuestions = () => {
+    const defaults = resetDefaultQuestions();
+    setQuestions(defaults);
+  };
+
+  const activeQuestionsCount = questions.filter((q) => q.enabled !== false).length;
+
   const navItems = [
     { id: 'form', label: 'Application Form', icon: ClipboardList },
-    { id: 'questions', label: '៨សំនួរក្នុងការសម្ភាសន៍', icon: HelpCircle },
+    {
+      id: 'questions',
+      label:
+        activeQuestionsCount === 8
+          ? '៨សំនួរក្នុងការសម្ភាសន៍'
+          : `${activeQuestionsCount} សំនួរក្នុងការសម្ភាសន៍`,
+      icon: HelpCircle,
+    },
+    { id: 'admin', label: 'Admin Dashboard', icon: LayoutDashboard },
   ];
 
   return (
@@ -72,7 +107,7 @@ export default function App() {
               const Icon = item.icon;
               const active =
                 page === item.id ||
-                (item.id === 'admin' && page === 'details') ||
+                (item.id === 'admin' && (page === 'details' || page === 'settings')) ||
                 (item.id === 'form' && page === 'success');
               return (
                 <button
@@ -96,10 +131,15 @@ export default function App() {
 
       {/* Main Content */}
       <main className="px-4 pt-6">
-        {page === 'form' && <ApplicationForm onSuccess={handleFormSuccess} />}
+        {page === 'form' && (
+          <ApplicationForm onSuccess={handleFormSuccess} questions={questions} />
+        )}
 
         {page === 'questions' && (
-          <InterviewQuestions onGoToForm={() => setPage('form')} />
+          <InterviewQuestions
+            onGoToForm={() => setPage('form')}
+            questions={questions}
+          />
         )}
 
         {page === 'success' && (
@@ -115,6 +155,10 @@ export default function App() {
           <AdminDashboard
             applications={applications}
             telegramConfig={telegramConfig}
+            questions={questions}
+            onSaveQuestions={handleSaveQuestions}
+            onResetQuestions={handleResetQuestions}
+            onUpdateStatus={handleUpdateStatus}
             onViewDetails={(app) => {
               setSelectedApp(app);
               setPage('details');
