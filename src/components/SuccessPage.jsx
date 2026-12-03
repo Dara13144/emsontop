@@ -100,7 +100,7 @@ export default function SuccessPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#5f6368]">Name/Gang Name/Position(Other Characters)</dt>
+                <dt className="text-xs text-[#5f6368]">Name/Name ID/Gang Name/Position(Other Characters)</dt>
                 <dd className="font-medium text-[#202124]">
                   {application.gangInfo || '—'}
                 </dd>

@@ -311,13 +311,13 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
           </div>
         </div>
 
-        {/* 4. Name/Gang Name/Position(Other Characters) */}
+        {/* 4. Name/Name ID/Gang Name/Position(Other Characters) */}
         <div className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
           <label className="block text-base font-medium text-[#202124]">
-            4. Name/Gang Name/Position(Other Characters)
+            4. Name/Name ID/Gang Name/Position(Other Characters)
           </label>
           <p className="mt-0.5 text-xs text-[#5f6368]">
-            ឈ្មោះ / ឈ្មោះក្រុម / តួនាទី (តួអង្គផ្សេងទៀត បើមាន)
+            ឈ្មោះ / អត្តលេខ / ឈ្មោះក្រុម / តួនាទី (តួអង្គផ្សេងទៀត បើមាន)
           </p>
           <input
             type="text"

@@ -105,7 +105,7 @@ export function exportApplicationsToCSV(applications, questions = []) {
     'Gender',
     'Age',
     'Throat Clarity / បំពង់ក',
-    'Name/Gang Name/Position(Other Characters)',
+    'Name/Name ID/Gang Name/Position(Other Characters)',
     'Play Time',
     'Work Shift',
     'Available Working Hours',
