@@ -600,10 +600,16 @@ export default function AdminDashboard({
                                   onClick={async () => {
                                     if (!onUpdateApplication) return;
                                     const nextStars = currentStars === star ? 0 : star;
-                                    await onUpdateApplication(app.id, { cvStars: nextStars }, false);
+                                    const res = await onUpdateApplication(
+                                      app.id,
+                                      { cvStars: nextStars },
+                                      nextStars > 0
+                                    );
                                     showToast(
                                       nextStars === 3
-                                        ? `⭐⭐⭐ បានផ្តល់ផ្កាយ ៣ (Good CV) ជូន ${app.nameAndId}`
+                                        ? res?.telegramResult?.ok
+                                          ? `⭐⭐⭐ បានផ្តល់ផ្កាយ ៣ (Good CV) និងផ្ញើទៅ Telegram ជូន ${app.nameAndId}`
+                                          : `⭐⭐⭐ បានផ្តល់ផ្កាយ ៣ (Good CV) ជូន ${app.nameAndId}`
                                         : nextStars > 0
                                         ? `បានកំណត់ផ្កាយ ${nextStars} ជូន ${app.nameAndId}`
                                         : `បានដកផ្កាយចេញពី ${app.nameAndId}`
