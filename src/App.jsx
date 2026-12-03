@@ -10,6 +10,7 @@ import AdminDashboard from './components/AdminDashboard';
 import ApplicationDetails from './components/ApplicationDetails';
 import TelegramSettings from './components/TelegramSettings';
 import InterviewQuestions from './components/InterviewQuestions';
+import AdminLogin from './components/AdminLogin';
 import {
   deleteApplication,
   getApplications,
@@ -22,9 +23,11 @@ import {
   resetQuestionsOnBackend,
   syncQuestionsToBackend,
 } from './utils/questions';
+import { isAdminAuthenticated, logoutAdmin } from './utils/auth';
 
 export default function App() {
   const [page, setPage] = useState('form'); // 'form' | 'questions' | 'success' | 'admin' | 'details' | 'settings'
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => isAdminAuthenticated());
   const [applications, setApplications] = useState(() => getApplications());
   const [questions, setQuestions] = useState(() => getQuestions());
   const [questionsSyncStatus, setQuestionsSyncStatus] = useState('syncing'); // 'syncing' | 'synced' | 'offline'
@@ -187,7 +190,15 @@ export default function App() {
           />
         )}
 
-        {page === 'admin' && (
+        {(page === 'admin' || page === 'details' || page === 'settings') &&
+          !isAdminLoggedIn && (
+            <AdminLogin
+              onSuccess={() => setIsAdminLoggedIn(true)}
+              onBackToForm={() => handleNavClick('form')}
+            />
+          )}
+
+        {page === 'admin' && isAdminLoggedIn && (
           <AdminDashboard
             applications={applications}
             telegramConfig={telegramConfig}
@@ -203,10 +214,14 @@ export default function App() {
             }}
             onDeleteApplication={handleDelete}
             onGoToSettings={() => setPage('settings')}
+            onLogout={() => {
+              logoutAdmin();
+              setIsAdminLoggedIn(false);
+            }}
           />
         )}
 
-        {page === 'details' && (
+        {page === 'details' && isAdminLoggedIn && (
           <ApplicationDetails
             application={selectedApp}
             onBack={() => setPage('admin')}
@@ -214,7 +229,7 @@ export default function App() {
           />
         )}
 
-        {page === 'settings' && (
+        {page === 'settings' && isAdminLoggedIn && (
           <TelegramSettings
             config={telegramConfig}
             onSaveConfig={(updated) => setTelegramConfig(updated)}

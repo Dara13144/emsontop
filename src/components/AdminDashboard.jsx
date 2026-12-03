@@ -11,6 +11,8 @@ import {
   Eye,
   Filter,
   HelpCircle,
+  KeyRound,
+  LogOut,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -24,6 +26,7 @@ import {
 } from 'lucide-react';
 import { exportApplicationsToCSV } from '../utils/storage';
 import { DEFAULT_RADIO_OPTIONS } from '../utils/questions';
+import { changeAdminCredentials, getAdminUsername } from '../utils/auth';
 
 const EMPTY_QUESTION_FORM = {
   id: '',
@@ -54,6 +57,7 @@ export default function AdminDashboard({
   onViewDetails,
   onDeleteApplication,
   onGoToSettings,
+  onLogout,
 }) {
   const [activeTab, setActiveTab] = useState('applications'); // 'applications' | 'questions'
 
@@ -72,6 +76,16 @@ export default function AdminDashboard({
   const [deleteQuestionIdx, setDeleteQuestionIdx] = useState(null);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
+
+  // Change password modal states
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newUsername: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [passwordError, setPasswordError] = useState('');
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -243,6 +257,37 @@ export default function AdminDashboard({
             <Download className="h-3.5 w-3.5" />
             <span>Export CSV</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setPasswordForm({
+                currentPassword: '',
+                newUsername: getAdminUsername(),
+                newPassword: '',
+                confirmPassword: '',
+              });
+              setPasswordError('');
+              setPasswordModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded border border-[#dadce0] bg-white px-3 py-2 text-xs font-medium text-[#202124] transition hover:bg-gray-50"
+            title="Change Password"
+          >
+            <KeyRound className="h-3.5 w-3.5" />
+            <span>ប្តូរលេខសម្ងាត់</span>
+          </button>
+
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-1.5 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-[#d93025] transition hover:bg-red-100"
+              title="Logout"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>ចាកចេញ</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -905,6 +950,142 @@ export default function AdminDashboard({
                 ស្តារឡើងវិញ
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Change Admin Password Modal */}
+      {passwordModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl animate-fade-in">
+            <div className="flex items-center justify-between border-b border-[#dadce0] pb-3">
+              <h3 className="text-base font-semibold text-[#202124]">
+                ប្តូរ Username / ពាក្យសម្ងាត់ Admin
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPasswordModalOpen(false)}
+                className="rounded p-1 text-[#5f6368] hover:bg-gray-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+                  setPasswordError('ពាក្យសម្ងាត់ថ្មីទាំងពីរមិនដូចគ្នាទេ (Passwords do not match)');
+                  return;
+                }
+                const res = await changeAdminCredentials(
+                  passwordForm.currentPassword,
+                  passwordForm.newUsername,
+                  passwordForm.newPassword
+                );
+                if (!res.ok) {
+                  setPasswordError(res.error);
+                  return;
+                }
+                setPasswordModalOpen(false);
+                showToast(`បានប្តូរព័ត៌មានចូលគណនី "${res.username}" ដោយជោគជ័យ!`);
+              }}
+              className="mt-4 space-y-3.5"
+            >
+              {passwordError && (
+                <p className="rounded bg-red-50 px-3 py-2 text-xs text-[#d93025]">
+                  {passwordError}
+                </p>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  ពាក្យសម្ងាត់បច្ចុប្បន្ន (Current Password)
+                </label>
+                <input
+                  type="password"
+                  value={passwordForm.currentPassword}
+                  onChange={(e) =>
+                    setPasswordForm((prev) => ({
+                      ...prev,
+                      currentPassword: e.target.value,
+                    }))
+                  }
+                  className="mt-1 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  Username ថ្មី
+                </label>
+                <input
+                  type="text"
+                  value={passwordForm.newUsername}
+                  onChange={(e) =>
+                    setPasswordForm((prev) => ({
+                      ...prev,
+                      newUsername: e.target.value,
+                    }))
+                  }
+                  className="mt-1 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  ពាក្យសម្ងាត់ថ្មី (New Password)
+                </label>
+                <input
+                  type="password"
+                  value={passwordForm.newPassword}
+                  onChange={(e) =>
+                    setPasswordForm((prev) => ({
+                      ...prev,
+                      newPassword: e.target.value,
+                    }))
+                  }
+                  className="mt-1 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#202124]">
+                  បញ្ជាក់ពាក្យសម្ងាត់ថ្មី (Confirm Password)
+                </label>
+                <input
+                  type="password"
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) =>
+                    setPasswordForm((prev) => ({
+                      ...prev,
+                      confirmPassword: e.target.value,
+                    }))
+                  }
+                  className="mt-1 w-full rounded border border-[#dadce0] px-3 py-2 text-sm outline-none focus:border-[#ff0000]"
+                  required
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPasswordModalOpen(false)}
+                  className="rounded px-4 py-2 text-xs font-medium text-[#5f6368] hover:bg-gray-100"
+                >
+                  បោះបង់
+                </button>
+                <button
+                  type="submit"
+                  className="rounded bg-[#ff0000] px-4 py-2 text-xs font-medium text-white hover:bg-[#cc0000]"
+                >
+                  រក្សាទុក (Save)
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
