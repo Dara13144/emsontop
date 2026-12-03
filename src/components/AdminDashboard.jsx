@@ -4,12 +4,15 @@ import {
   ArrowUp,
   CheckCircle2,
   ClipboardList,
+  Cloud,
+  CloudOff,
   Download,
   Edit3,
   Eye,
   Filter,
   HelpCircle,
   Plus,
+  RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
@@ -43,6 +46,8 @@ export default function AdminDashboard({
   applications,
   telegramConfig,
   questions,
+  questionsSyncStatus = 'synced',
+  onRefreshQuestions,
   onSaveQuestions,
   onResetQuestions,
   onUpdateStatus,
@@ -126,7 +131,16 @@ export default function AdminDashboard({
     setQuestionModalOpen(true);
   };
 
-  const handleSaveQuestionModal = (e) => {
+  const persistAndNotify = async (updated, successLabel) => {
+    const result = await onSaveQuestions(updated);
+    if (result?.synced) {
+      showToast(`${successLabel} (Synced ទៅ Server សម្រាប់គ្រប់គ្នា)`);
+    } else {
+      showToast(`${successLabel} (រក្សាទុកបណ្ដោះអាសន្នលើ Browser)`);
+    }
+  };
+
+  const handleSaveQuestionModal = async (e) => {
     e.preventDefault();
     const title = questionForm.title.trim();
     if (!title) {
@@ -151,41 +165,38 @@ export default function AdminDashboard({
     };
 
     const updated = [...questions];
+    let actionLabel = 'បានបន្ថែមសំណួរថ្មី!';
     if (editingIndex !== null) {
       updated[editingIndex] = { ...updated[editingIndex], ...newItem };
-      showToast('បានកែប្រែសំណួរដោយជោគជ័យ!');
+      actionLabel = 'បានកែប្រែសំណួរ!';
     } else {
       updated.push(newItem);
-      showToast('បានបន្ថែមសំណួរថ្មីដោយជោគជ័យ!');
     }
 
-    onSaveQuestions(updated);
     setQuestionModalOpen(false);
+    await persistAndNotify(updated, actionLabel);
   };
 
-  const handleMoveQuestion = (idx, direction) => {
+  const handleMoveQuestion = async (idx, direction) => {
     const targetIdx = idx + direction;
     if (targetIdx < 0 || targetIdx >= questions.length) return;
     const updated = [...questions];
     [updated[idx], updated[targetIdx]] = [updated[targetIdx], updated[idx]];
-    onSaveQuestions(updated);
-    showToast('បានផ្លាស់ប្តូរលំដាប់សំណួរ!');
+    await persistAndNotify(updated, 'បានផ្លាស់ប្តូរលំដាប់សំណួរ!');
   };
 
-  const handleToggleQuestion = (idx) => {
+  const handleToggleQuestion = async (idx) => {
     const updated = questions.map((q, i) =>
       i === idx ? { ...q, enabled: q.enabled === false } : q
     );
-    onSaveQuestions(updated);
-    showToast('បានកែប្រែស្ថានភាពសំណួរ!');
+    await persistAndNotify(updated, 'បានកែប្រែស្ថានភាពសំណួរ!');
   };
 
-  const handleDeleteQuestionConfirm = () => {
+  const handleDeleteQuestionConfirm = async () => {
     if (deleteQuestionIdx === null) return;
     const updated = questions.filter((_, i) => i !== deleteQuestionIdx);
-    onSaveQuestions(updated);
     setDeleteQuestionIdx(null);
-    showToast('បានលុបសំណួរចេញពីប្រព័ន្ធ!');
+    await persistAndNotify(updated, 'បានលុបសំណួរចេញពីប្រព័ន្ធ!');
   };
 
   return (
@@ -472,15 +483,61 @@ export default function AdminDashboard({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm">
             <div>
-              <h3 className="text-base font-semibold text-[#202124]">
-                ការគ្រប់គ្រងសំណួរសម្ភាសន៍ (Manage Interview Questions)
-              </h3>
-              <p className="text-xs text-[#5f6368]">
-                រាល់ការបន្ថែម កែប្រែ ឬលុប នឹងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិលើ Form, ទំព័រសំណួរ, ពិន្ទុ (0–10), Telegram និង CSV។
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-base font-semibold text-[#202124]">
+                  ការគ្រប់គ្រងសំណួរសម្ភាសន៍ (Manage Interview Questions)
+                </h3>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    questionsSyncStatus === 'synced'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : questionsSyncStatus === 'syncing'
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {questionsSyncStatus === 'synced' ? (
+                    <>
+                      <Cloud className="h-3 w-3" />
+                      <span>Synced All Devices</span>
+                    </>
+                  ) : questionsSyncStatus === 'syncing' ? (
+                    <>
+                      <RefreshCw className="h-3 w-3 animate-spin" />
+                      <span>Syncing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CloudOff className="h-3 w-3" />
+                      <span>Local Cache</span>
+                    </>
+                  )}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[#5f6368]">
+                រាល់ការបន្ថែម កែប្រែ ឬលុប នឹង Sync ទៅ Backend ដើម្បីផ្លាស់ប្តូរសម្រាប់អ្នកប្រើប្រាស់គ្រប់គ្នាលើគ្រប់ទូរស័ព្ទ និងកុំព្យូទ័រ។
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {onRefreshQuestions && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await onRefreshQuestions();
+                    showToast(
+                      res?.synced
+                        ? 'បានទាញយកសំណួរចុងក្រោយពី Server!'
+                        : 'មិនអាចភ្ជាប់ Server បានទេ (កំពុងប្រើ Local Cache)'
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded border border-[#dadce0] bg-white px-3 py-2 text-xs font-medium text-[#5f6368] transition hover:bg-gray-50 hover:text-[#202124]"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>ទាញពី Server</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setConfirmResetOpen(true)}
@@ -834,10 +891,14 @@ export default function AdminDashboard({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  onResetQuestions();
+                onClick={async () => {
+                  const res = await onResetQuestions();
                   setConfirmResetOpen(false);
-                  showToast('បានស្តារសំណួរដើមទាំង ៨ វិញដោយជោគជ័យ!');
+                  showToast(
+                    res?.synced
+                      ? 'បានស្តារសំណួរដើមទាំង ៨ វិញ និង Sync ទៅ Server!'
+                      : 'បានស្តារសំណួរដើមទាំង ៨ វិញលើ Browser!'
+                  );
                 }}
                 className="rounded bg-[#ff0000] px-4 py-2 text-xs font-medium text-white hover:bg-[#cc0000]"
               >

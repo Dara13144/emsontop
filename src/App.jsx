@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ClipboardList,
   HelpCircle,
@@ -17,19 +17,41 @@ import {
   updateApplicationStatus,
 } from './utils/storage';
 import {
+  fetchQuestionsFromBackend,
   getQuestions,
-  resetDefaultQuestions,
-  saveQuestions,
+  resetQuestionsOnBackend,
+  syncQuestionsToBackend,
 } from './utils/questions';
 
 export default function App() {
   const [page, setPage] = useState('form'); // 'form' | 'questions' | 'success' | 'admin' | 'details' | 'settings'
   const [applications, setApplications] = useState(() => getApplications());
   const [questions, setQuestions] = useState(() => getQuestions());
+  const [questionsSyncStatus, setQuestionsSyncStatus] = useState('syncing'); // 'syncing' | 'synced' | 'offline'
   const [telegramConfig, setTelegramConfig] = useState(() => getTelegramConfig());
   const [lastSubmitted, setLastSubmitted] = useState(null);
   const [lastTelegramResult, setLastTelegramResult] = useState(null);
   const [selectedApp, setSelectedApp] = useState(null);
+
+  const refreshQuestions = async () => {
+    setQuestionsSyncStatus('syncing');
+    const result = await fetchQuestionsFromBackend();
+    setQuestions(result.questions);
+    setQuestionsSyncStatus(result.synced ? 'synced' : 'offline');
+    return result;
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchQuestionsFromBackend().then((result) => {
+      if (cancelled) return;
+      setQuestions(result.questions);
+      setQuestionsSyncStatus(result.synced ? 'synced' : 'offline');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleFormSuccess = (savedApp, telegramResult) => {
     setApplications(getApplications());
@@ -55,14 +77,28 @@ export default function App() {
     }
   };
 
-  const handleSaveQuestions = (updatedQuestions) => {
-    const saved = saveQuestions(updatedQuestions);
-    setQuestions(saved);
+  const handleSaveQuestions = async (updatedQuestions) => {
+    setQuestions(updatedQuestions);
+    setQuestionsSyncStatus('syncing');
+    const result = await syncQuestionsToBackend(updatedQuestions);
+    setQuestions(result.questions);
+    setQuestionsSyncStatus(result.synced ? 'synced' : 'offline');
+    return result;
   };
 
-  const handleResetQuestions = () => {
-    const defaults = resetDefaultQuestions();
-    setQuestions(defaults);
+  const handleResetQuestions = async () => {
+    setQuestionsSyncStatus('syncing');
+    const result = await resetQuestionsOnBackend();
+    setQuestions(result.questions);
+    setQuestionsSyncStatus(result.synced ? 'synced' : 'offline');
+    return result;
+  };
+
+  const handleNavClick = (targetPage) => {
+    setPage(targetPage);
+    if (targetPage === 'form' || targetPage === 'questions' || targetPage === 'admin') {
+      refreshQuestions();
+    }
   };
 
   const activeQuestionsCount = questions.filter((q) => q.enabled !== false).length;
@@ -87,7 +123,7 @@ export default function App() {
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5">
           <button
             type="button"
-            onClick={() => setPage('form')}
+            onClick={() => handleNavClick('form')}
             className="flex items-center gap-2.5 text-left"
           >
             <div className="flex h-9 items-center justify-center rounded-lg bg-black px-2 py-1 shadow-sm transition hover:opacity-90">
@@ -113,7 +149,7 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setPage(item.id)}
+                  onClick={() => handleNavClick(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition sm:text-sm ${
                     active
                       ? 'bg-red-50 text-[#ff0000]'
@@ -137,7 +173,7 @@ export default function App() {
 
         {page === 'questions' && (
           <InterviewQuestions
-            onGoToForm={() => setPage('form')}
+            onGoToForm={() => handleNavClick('form')}
             questions={questions}
           />
         )}
@@ -146,8 +182,8 @@ export default function App() {
           <SuccessPage
             application={lastSubmitted}
             telegramResult={lastTelegramResult}
-            onSubmitAnother={() => setPage('form')}
-            onGoToAdmin={() => setPage('admin')}
+            onSubmitAnother={() => handleNavClick('form')}
+            onGoToAdmin={() => handleNavClick('admin')}
           />
         )}
 
@@ -156,6 +192,8 @@ export default function App() {
             applications={applications}
             telegramConfig={telegramConfig}
             questions={questions}
+            questionsSyncStatus={questionsSyncStatus}
+            onRefreshQuestions={refreshQuestions}
             onSaveQuestions={handleSaveQuestions}
             onResetQuestions={handleResetQuestions}
             onUpdateStatus={handleUpdateStatus}

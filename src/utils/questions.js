@@ -1,3 +1,5 @@
+import { getTelegramConfig } from './storage';
+
 const QUESTIONS_STORAGE_KEY = 'ems_interview_questions_v1';
 
 export const DEFAULT_RADIO_OPTIONS = ['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល'];
@@ -127,4 +129,84 @@ export function resetDefaultQuestions() {
     JSON.stringify(DEFAULT_INTERVIEW_QUESTIONS)
   );
   return DEFAULT_INTERVIEW_QUESTIONS;
+}
+
+export function getQuestionsEndpoint() {
+  const { TELEGRAM_API_ENDPOINT } = getTelegramConfig();
+  const base = (TELEGRAM_API_ENDPOINT || '').trim();
+  if (!base) return 'https://emsontop-backend.onrender.com/api/questions';
+  if (base.endsWith('/api/send-telegram')) {
+    return base.replace(/\/api\/send-telegram$/, '/api/questions');
+  }
+  return `${base.replace(/\/+$/, '')}/api/questions`;
+}
+
+export async function fetchQuestionsFromBackend() {
+  const endpoint = getQuestionsEndpoint();
+  try {
+    const res = await fetch(endpoint, { method: 'GET' });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    if (data?.ok && Array.isArray(data.questions) && data.questions.length > 0) {
+      const saved = saveQuestions(data.questions);
+      return { synced: true, questions: saved };
+    }
+    return { synced: false, questions: getQuestions() };
+  } catch (err) {
+    return {
+      synced: false,
+      questions: getQuestions(),
+      error: err.message,
+    };
+  }
+}
+
+export async function syncQuestionsToBackend(questions) {
+  const normalized = saveQuestions(questions);
+  const endpoint = getQuestionsEndpoint();
+  try {
+    const res = await fetch(endpoint, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questions: normalized }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.ok || !Array.isArray(data.questions)) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+    const saved = saveQuestions(data.questions);
+    return { synced: true, questions: saved };
+  } catch (err) {
+    return {
+      synced: false,
+      questions: normalized,
+      error: err.message,
+    };
+  }
+}
+
+export async function resetQuestionsOnBackend() {
+  const defaults = resetDefaultQuestions();
+  const endpoint = getQuestionsEndpoint();
+  try {
+    const res = await fetch(`${endpoint}/reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reset' }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.ok || !Array.isArray(data.questions)) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+    const saved = saveQuestions(data.questions);
+    return { synced: true, questions: saved };
+  } catch (err) {
+    return {
+      synced: false,
+      questions: defaults,
+      error: err.message,
+    };
+  }
 }
