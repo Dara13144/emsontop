@@ -68,13 +68,34 @@ ${qSection ? `━━━━━━━━━━━━━━━━━━\n\n📋 **�
 🚑 EMS ONTOP System`;
 }
 
+async function postToEndpoint(endpoint, message, chatId) {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      message,
+      chatId,
+    }),
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.error || `Telegram endpoint returned HTTP ${response.status}`);
+  }
+  return data;
+}
+
 /**
- * Sends the application to the configured secure backend API endpoint.
- * Never exposes TELEGRAM_BOT_TOKEN in browser JavaScript.
- * Returns honest delivery status:
- *  - { delivered: true, mode: 'live' }
- *  - { delivered: false, mode: 'demo', reason: '...' }
- *  - { delivered: false, mode: 'error', reason: '...' }
+ * Sends the application to the configured secure backend API endpoint,
+ * automatically falling back to /api/send-telegram if the primary endpoint fails.
  */
 export async function sendApplicationToTelegram(application) {
   const config = getTelegramConfig();
@@ -91,41 +112,31 @@ export async function sendApplicationToTelegram(application) {
     };
   }
 
-  try {
-    const response = await fetch(config.TELEGRAM_API_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        message,
-        chatId: config.TELEGRAM_CHAT_ID,
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-      return {
-        delivered: false,
-        mode: 'error',
-        reason: data.error || `Telegram endpoint returned HTTP ${response.status}`,
-        previewMessage: message,
-      };
-    }
-
-    return {
-      delivered: true,
-      mode: 'live',
-      deliveredTo: data.deliveredTo,
-      count: data.count,
-    };
-  } catch (err) {
-    return {
-      delivered: false,
-      mode: 'error',
-      reason: `Network error reaching Telegram endpoint: ${err.message}`,
-      previewMessage: message,
-    };
+  const endpoints = [config.TELEGRAM_API_ENDPOINT];
+  if (config.TELEGRAM_API_ENDPOINT !== '/api/send-telegram') {
+    endpoints.push('/api/send-telegram');
   }
+
+  const errors = [];
+  for (const endpoint of endpoints) {
+    try {
+      const data = await postToEndpoint(endpoint, message, config.TELEGRAM_CHAT_ID);
+      return {
+        delivered: true,
+        mode: 'live',
+        deliveredTo: data.deliveredTo,
+        count: data.count,
+        reason: `Sent to Telegram Bot & Group (${data.count || data.deliveredTo?.length || 1} target(s)).`,
+      };
+    } catch (err) {
+      errors.push(err.message);
+    }
+  }
+
+  return {
+    delivered: false,
+    mode: 'error',
+    reason: errors[0] || 'Unable to reach Telegram endpoint',
+    previewMessage: message,
+  };
 }
