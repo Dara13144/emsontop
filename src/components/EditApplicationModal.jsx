@@ -3,7 +3,7 @@ import { Loader2, Save, Send, X } from 'lucide-react';
 import { DEFAULT_INTERVIEW_QUESTIONS, DEFAULT_RADIO_OPTIONS } from '../utils/questions';
 import { calculateRadioInterviewScore, getCvStarCount } from '../utils/scoring';
 
-const PLAY_TIME_OPTIONS = ['1–2h', '2–3h', '3–4h', '4–5h', '5–6h'];
+const PLAY_TIME_OPTIONS = ['1–2h', '2–3h', '3–4h', '4–5h', '5–6h', '6–7h', '7–8h', '8–9h', '9–10h', '10–11h', '11–12h'];
 
 const WORK_SHIFT_OPTIONS = [
   'Morning',
