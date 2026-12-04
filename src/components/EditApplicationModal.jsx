@@ -243,6 +243,7 @@ export default function EditApplicationModal({
               >
                 <option value="Male">Male / ប្រុស</option>
                 <option value="Female">Female / ស្រី</option>
+                <option value="Other">Other / ផ្សេងៗ</option>
               </select>
             </div>
 

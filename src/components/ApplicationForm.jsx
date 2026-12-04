@@ -307,6 +307,7 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
             {[
               { value: 'Male', label: 'Male / ប្រុស' },
               { value: 'Female', label: 'Female / ស្រី' },
+              { value: 'Other', label: 'Other / ផ្សេងៗ' },
             ].map((opt) => (
               <label
                 key={opt.value}
