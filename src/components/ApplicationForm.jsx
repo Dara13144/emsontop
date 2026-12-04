@@ -36,6 +36,7 @@ const WORK_SHIFT_OPTIONS = [
   { value: 'Evening', label: 'Evening / វេនល្ងាច' },
   { value: 'Morning + Afternoon', label: 'Morning + Afternoon / ព្រឹក + រសៀល' },
   { value: 'Afternoon + Evening', label: 'Afternoon + Evening / រសៀល + ល្ងាច' },
+  { value: 'At Night', label: 'At Night / ពេលយប់' },
   { value: 'Other', label: 'Other / ផ្សេងៗ' },
 ];
 

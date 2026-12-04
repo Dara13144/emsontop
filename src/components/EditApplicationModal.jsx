@@ -11,6 +11,7 @@ const WORK_SHIFT_OPTIONS = [
   'Evening',
   'Morning + Afternoon',
   'Afternoon + Evening',
+  'At Night',
   'Other',
 ];
 

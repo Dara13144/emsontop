@@ -489,6 +489,7 @@ export default function AdminDashboard({
                 <option value="Evening">Evening</option>
                 <option value="Morning + Afternoon">Morning + Afternoon</option>
                 <option value="Afternoon + Evening">Afternoon + Evening</option>
+                <option value="At Night">At Night</option>
                 <option value="Other">Other</option>
               </select>
 
