@@ -12,6 +12,7 @@ import { DEFAULT_INTERVIEW_QUESTIONS } from '../utils/questions';
 
 const INITIAL_FORM = {
   nameAndId: '',
+  candidateId: '',
   gender: '',
   age: '',
   throatClarity: '',
@@ -74,7 +75,10 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
   const validate = () => {
     const newErrors = {};
     if (!form.nameAndId.trim()) {
-      newErrors.nameAndId = 'សូមបញ្ចូលឈ្មោះ និង អត្តលេខ (Name & ID is required)';
+      newErrors.nameAndId = 'សូមបញ្ចូលឈ្មោះ (Name is required)';
+    }
+    if (!form.candidateId.trim()) {
+      newErrors.candidateId = 'សូមបញ្ចូលអត្តលេខ (#ID is required)';
     }
     if (!form.gender) {
       newErrors.gender = 'សូមជ្រើសរើសភេទ (Gender is required)';
@@ -124,8 +128,13 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         .filter(Boolean)
         .join(' | ');
 
+      const rawName = form.nameAndId.trim();
+      const rawId = form.candidateId.trim();
+      const formattedId = rawId ? (rawId.startsWith('#') ? rawId : `#${rawId}`) : '';
+      const combinedNameAndId = formattedId ? `${rawName} ${formattedId}` : rawName;
+
       const payload = {
-        nameAndId: form.nameAndId.trim(),
+        nameAndId: combinedNameAndId,
         gender: form.gender,
         age: form.age.trim(),
         throatClarity: form.throatClarity,
@@ -234,7 +243,7 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         {/* 1. Name & ID (Required) */}
         <div
           className={`rounded-lg border bg-white p-6 shadow-sm transition-colors ${
-            errors.nameAndId ? 'border-[#d93025]' : 'border-[#dadce0]'
+            errors.nameAndId || errors.candidateId ? 'border-[#d93025]' : 'border-[#dadce0]'
           }`}
         >
           <label className="block text-base font-medium text-[#202124]">
@@ -243,20 +252,46 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
           <p className="mt-0.5 text-xs text-[#5f6368]">
             ឧទាហរណ៍៖ Sok Dara #1024
           </p>
-          <input
-            type="text"
-            className={`gf-input mt-4 ${errors.nameAndId ? 'gf-input-error' : ''}`}
-            placeholder="Your answer / ចម្លើយរបស់អ្នក"
-            value={form.nameAndId}
-            onChange={(e) => handleChange('nameAndId', e.target.value)}
-            disabled={isSubmitting}
-          />
-          {errors.nameAndId && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-[#d93025]">
-              <AlertCircle className="h-3.5 w-3.5" />
-              {errors.nameAndId}
-            </p>
-          )}
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-[#202124]">
+                Name:
+              </label>
+              <input
+                type="text"
+                className={`gf-input mt-1 ${errors.nameAndId ? 'gf-input-error' : ''}`}
+                placeholder="Your answer / ចម្លើយរបស់អ្នក"
+                value={form.nameAndId}
+                onChange={(e) => handleChange('nameAndId', e.target.value)}
+                disabled={isSubmitting}
+              />
+              {errors.nameAndId && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#d93025]">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  {errors.nameAndId}
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#202124]">
+                #ID:
+              </label>
+              <input
+                type="text"
+                className={`gf-input mt-1 ${errors.candidateId ? 'gf-input-error' : ''}`}
+                placeholder="ឧទាហរណ៍៖ #1024"
+                value={form.candidateId}
+                onChange={(e) => handleChange('candidateId', e.target.value)}
+                disabled={isSubmitting}
+              />
+              {errors.candidateId && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#d93025]">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  {errors.candidateId}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* 2. Gender (Required) */}
