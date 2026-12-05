@@ -238,6 +238,12 @@ export async function syncQuestionsToBackend(questions) {
 
 export async function resetQuestionsOnBackend() {
   const defaults = resetDefaultQuestions();
+  if (isSupabaseConfigured()) {
+    const supaRes = await syncQuestionsToBackend(defaults);
+    if (supaRes.synced) {
+      return supaRes;
+    }
+  }
   const endpoint = getQuestionsEndpoint();
   try {
     const res = await fetch(`${endpoint}/reset`, {
