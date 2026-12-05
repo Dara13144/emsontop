@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
+import { AlertCircle, Loader2, RotateCcw, Send } from 'lucide-react';
 import EmsBanner from './EmsBanner';
 import {
   getSection1Title,
@@ -543,7 +543,11 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         {/* SECTION 2: DYNAMIC INTERVIEW QUESTIONS */}
         <div className="rounded-lg border-l-4 border-red-600 bg-red-50 p-4 shadow-sm">
           <div className="flex items-center gap-2 text-red-700">
-            <HelpCircle className="h-5 w-5 shrink-0" />
+            <img
+              src="/questions-icon.jpg"
+              alt=""
+              className="h-6 w-6 shrink-0 rounded object-cover mix-blend-multiply"
+            />
             <h3 className="text-sm font-bold uppercase tracking-wider">
               ផ្នែកទី ២៖ {activeQuestions.length} សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
             </h3>
