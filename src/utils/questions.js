@@ -153,6 +153,7 @@ export async function fetchQuestionsFromBackend() {
         const mapped = data.map((row) => ({
           id: row.id,
           questionNumber: row.question_number,
+          title: row.title_km || row.title_en || '',
           titleEn: row.title_en,
           titleKm: row.title_km,
           options: Array.isArray(row.options) ? row.options : [],

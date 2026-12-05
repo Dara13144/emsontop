@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Loader2, RotateCcw, Send } from 'lucide-react';
+import { AlertCircle, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
 import EmsBanner from './EmsBanner';
 import {
-  getSection1Title,
   saveApplication,
   syncApplicationToBackend,
   updateApplicationRecord,
@@ -238,7 +237,7 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         {/* SECTION 1: PERSONAL INFORMATION */}
         <div className="rounded-lg border-l-4 border-[#ff0000] bg-white p-4 shadow-sm">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-[#ff0000]">
-            {getSection1Title()}
+            ផ្នែកទី ១៖ ព័ត៌មានផ្ទាល់ខ្លួន (Personal Information)
           </h3>
         </div>
 
@@ -377,8 +376,6 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
               { value: 'ច្បាស់ធម្មតា', label: 'ច្បាស់ធម្មតា' },
               { value: 'ច្បាស់តិចៗ', label: 'ច្បាស់តិចៗ' },
               { value: 'មិន ច្បាស់', label: 'មិន ច្បាស់' },
-              { value: 'ក្មេង', label: 'ក្មេង' },
-              { value: 'ចាស់', label: 'ចាស់' },
             ].map((opt) => (
               <label
                 key={opt.value}
@@ -543,11 +540,7 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         {/* SECTION 2: DYNAMIC INTERVIEW QUESTIONS */}
         <div className="rounded-lg border-l-4 border-red-600 bg-red-50 p-4 shadow-sm">
           <div className="flex items-center gap-2 text-red-700">
-            <img
-              src="/questions-icon.jpg"
-              alt=""
-              className="h-6 w-6 shrink-0 rounded object-cover mix-blend-multiply"
-            />
+            <HelpCircle className="h-5 w-5 shrink-0" />
             <h3 className="text-sm font-bold uppercase tracking-wider">
               ផ្នែកទី ២៖ {activeQuestions.length} សំនួរក្នុងការសម្ភាសន៍ (Interview Questions)
             </h3>
@@ -560,10 +553,20 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         {activeQuestions.map((q) => (
           <div key={q.id} className="rounded-lg border border-[#dadce0] bg-white p-6 shadow-sm">
             <label className="block text-base font-medium text-[#202124]">
-              {q.title}
+              {q.title || q.titleKm || q.titleEn}
             </label>
             {q.subtitle && (
               <p className="mt-0.5 text-xs text-[#5f6368]">{q.subtitle}</p>
+            )}
+            {q.goal && (
+              <p className="mt-1.5 text-xs text-[#b91c1c]">
+                🎯 <span className="font-medium">គោលបំណង៖</span> {q.goal}
+              </p>
+            )}
+            {q.hint && (
+              <p className="mt-1 text-xs text-[#92400e]">
+                💡 <span className="font-medium">គន្លឹះចម្លើយ៖</span> {q.hint}
+              </p>
             )}
             <div className="mt-4 space-y-3">
               {(q.options && q.options.length > 0 ? q.options : ['ត្រូវ', 'ខុស', 'ពាក់កណ្តាល']).map((opt) => (
