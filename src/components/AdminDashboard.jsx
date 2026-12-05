@@ -27,7 +27,12 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { exportApplicationsToCSV } from '../utils/storage';
+import {
+  DEFAULT_SECTION1_TITLE,
+  exportApplicationsToCSV,
+  getSection1Title,
+  saveSection1Title,
+} from '../utils/storage';
 import { DEFAULT_RADIO_OPTIONS } from '../utils/questions';
 import { changeAdminCredentials, getAdminUsername } from '../utils/auth';
 import { getCvStarCount } from '../utils/scoring';
@@ -83,6 +88,7 @@ export default function AdminDashboard({
   const [retryingAll, setRetryingAll] = useState(false);
 
   // Questions tab states
+  const [section1Title, setSection1Title] = useState(() => getSection1Title());
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
   const [questionForm, setQuestionForm] = useState(EMPTY_QUESTION_FORM);
@@ -738,6 +744,47 @@ export default function AdminDashboard({
       {/* TAB 2: MANAGE INTERVIEW QUESTIONS */}
       {activeTab === 'questions' && (
         <div className="space-y-4">
+          {/* Section 1 Title Editor */}
+          <div className="rounded-lg border-l-4 border-[#ff0000] border border-[#dadce0] bg-white p-4 shadow-sm">
+            <label className="block text-xs font-semibold text-[#202124]">
+              កែចំណងជើងផ្នែកទី ១ (Personal Information Header)
+            </label>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+              <input
+                type="text"
+                value={section1Title}
+                onChange={(e) => setSection1Title(e.target.value)}
+                className="flex-1 rounded border border-[#dadce0] px-3 py-2 text-sm text-[#202124] outline-none focus:border-[#ff0000]"
+                placeholder={DEFAULT_SECTION1_TITLE}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const saved = saveSection1Title(section1Title);
+                    setSection1Title(saved);
+                    showToast('បានរក្សាទុកចំណងជើងផ្នែកទី ១ រួចរាល់');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded bg-[#ff0000] px-3 py-2 text-xs font-medium text-white transition hover:bg-red-700"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  <span>Save</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const reset = saveSection1Title(DEFAULT_SECTION1_TITLE);
+                    setSection1Title(reset);
+                    showToast('បានកំណត់ចំណងជើងផ្នែកទី ១ ទៅដើមវិញ');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded border border-[#dadce0] bg-white px-3 py-2 text-xs font-medium text-[#5f6368] transition hover:bg-gray-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#dadce0] bg-white p-4 shadow-sm">
             <div>
               <div className="flex flex-wrap items-center gap-2">

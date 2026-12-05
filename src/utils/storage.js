@@ -3,6 +3,24 @@ import { isSupabaseConfigured, supabase } from './supabase';
 
 const APPLICATIONS_KEY = 'ems_applications_v1';
 const TELEGRAM_CONFIG_KEY = 'ems_telegram_config_v1';
+const SECTION1_TITLE_KEY = 'ems_section1_title_v1';
+export const DEFAULT_SECTION1_TITLE =
+  'ផ្នែកទី ១៖ ព័ត៌មានផ្ទាល់ខ្លួន (Personal Information)';
+
+export function getSection1Title() {
+  try {
+    const saved = localStorage.getItem(SECTION1_TITLE_KEY);
+    return saved && saved.trim() ? saved : DEFAULT_SECTION1_TITLE;
+  } catch {
+    return DEFAULT_SECTION1_TITLE;
+  }
+}
+
+export function saveSection1Title(title) {
+  const next = String(title || '').trim() || DEFAULT_SECTION1_TITLE;
+  localStorage.setItem(SECTION1_TITLE_KEY, next);
+  return next;
+}
 
 export const DEFAULT_TELEGRAM_CONFIG = {
   TELEGRAM_API_ENDPOINT:

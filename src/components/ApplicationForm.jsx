@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertCircle, HelpCircle, Loader2, RotateCcw, Send } from 'lucide-react';
 import EmsBanner from './EmsBanner';
 import {
+  getSection1Title,
   saveApplication,
   syncApplicationToBackend,
   updateApplicationRecord,
@@ -237,7 +238,7 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
         {/* SECTION 1: PERSONAL INFORMATION */}
         <div className="rounded-lg border-l-4 border-[#ff0000] bg-white p-4 shadow-sm">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-[#ff0000]">
-            ផ្នែកទី ១៖ ព័ត៌មានផ្ទាល់ខ្លួន (Personal Information)
+            {getSection1Title()}
           </h3>
         </div>
 
