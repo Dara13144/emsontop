@@ -156,6 +156,7 @@ export async function fetchQuestionsFromBackend() {
           titleEn: row.title_en,
           titleKm: row.title_km,
           options: Array.isArray(row.options) ? row.options : [],
+          enabled: row.is_active !== false,
           isActive: row.is_active !== false,
         }));
         const saved = saveQuestions(mapped);
@@ -198,7 +199,7 @@ export async function syncQuestionsToBackend(questions) {
         title_en: q.titleEn || '',
         title_km: q.titleKm || '',
         options: q.options || [],
-        is_active: q.isActive !== false,
+        is_active: q.enabled !== false && q.isActive !== false,
         sort_order: index + 1,
         updated_at: new Date().toISOString(),
       }));
