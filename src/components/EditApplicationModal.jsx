@@ -15,7 +15,7 @@ const WORK_SHIFT_OPTIONS = [
   'Other',
 ];
 
-const THROAT_OPTIONS = ['ច្បាស់ខ្លាំង', 'ច្បាស់ធម្មតា', 'ច្បាស់តិចៗ', 'មិន ច្បាស់', 'ក្មេង', 'ចាស់'];
+const THROAT_OPTIONS = ['ច្បាស់ខ្លាំង', 'ច្បាស់ធម្មតា', 'ច្បាស់តិចៗ', 'មិន ច្បាស់', 'ចាស់', 'ក្មេង'];
 
 const STATUS_OPTIONS = ['NEW', 'INTERVIEWING', 'PASSED', 'FAILED'];
 
