@@ -377,6 +377,8 @@ export default function ApplicationForm({ onSuccess, questions = DEFAULT_INTERVI
               { value: 'ច្បាស់ធម្មតា', label: 'ច្បាស់ធម្មតា' },
               { value: 'ច្បាស់តិចៗ', label: 'ច្បាស់តិចៗ' },
               { value: 'មិន ច្បាស់', label: 'មិន ច្បាស់' },
+              { value: 'ក្មេង', label: 'ក្មេង' },
+              { value: 'ចាស់', label: 'ចាស់' },
             ].map((opt) => (
               <label
                 key={opt.value}
