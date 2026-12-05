@@ -1,4 +1,5 @@
 import { getTelegramConfig } from './storage';
+import { isSupabaseConfigured, supabase } from './supabase';
 
 const QUESTIONS_STORAGE_KEY = 'ems_interview_questions_v1';
 
@@ -7,7 +8,7 @@ export const DEFAULT_RADIO_OPTIONS = ['ត្រូវ', 'ខុស', 'ពាក
 export const DEFAULT_INTERVIEW_QUESTIONS = [
   {
     id: 'q1_reason',
-    title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ?',
+    title: 'សំណួរទី ១៖ មូលហេតុចង់ចូលធ្វើពេទ្យ',
     subtitle: '(ហេតុអ្វីបានជាអ្នកជ្រើសរើសការងារជាគ្រូពេទ្យសង្គ្រោះបន្ទាន់?)',
     purpose: 'ស្វែងយល់ពីគោលបំណង និងឆន្ទៈពិតប្រាកដរបស់បេក្ខជន។',
     tip: 'ឆ្លើយដោយភាពស្មោះត្រង់ បង្ហាញពីចំណង់ចំណូលចិត្តក្នុងការជួយសង្គ្រោះអ្នកដទៃ និងការលះបង់ពេលវេលា។',
@@ -142,6 +143,29 @@ export function getQuestionsEndpoint() {
 }
 
 export async function fetchQuestionsFromBackend() {
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('interview_questions')
+        .select('*')
+        .order('sort_order', { ascending: true });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const mapped = data.map((row) => ({
+          id: row.id,
+          questionNumber: row.question_number,
+          titleEn: row.title_en,
+          titleKm: row.title_km,
+          options: Array.isArray(row.options) ? row.options : [],
+          isActive: row.is_active !== false,
+        }));
+        const saved = saveQuestions(mapped);
+        return { synced: true, questions: saved, source: 'supabase' };
+      }
+    } catch {
+      // Fall back to Render backend
+    }
+  }
+
   const endpoint = getQuestionsEndpoint();
   try {
     const res = await fetch(endpoint, { method: 'GET' });
@@ -165,6 +189,29 @@ export async function fetchQuestionsFromBackend() {
 
 export async function syncQuestionsToBackend(questions) {
   const normalized = saveQuestions(questions);
+
+  if (isSupabaseConfigured()) {
+    try {
+      const rows = normalized.map((q, index) => ({
+        id: q.id,
+        question_number: q.questionNumber || index + 1,
+        title_en: q.titleEn || '',
+        title_km: q.titleKm || '',
+        options: q.options || [],
+        is_active: q.isActive !== false,
+        sort_order: index + 1,
+        updated_at: new Date().toISOString(),
+      }));
+      await supabase.from('interview_questions').delete().neq('id', '');
+      const { error } = await supabase.from('interview_questions').upsert(rows, { onConflict: 'id' });
+      if (!error) {
+        return { synced: true, questions: normalized, source: 'supabase' };
+      }
+    } catch {
+      // Fall back to Render backend
+    }
+  }
+
   const endpoint = getQuestionsEndpoint();
   try {
     const res = await fetch(endpoint, {

@@ -1,4 +1,5 @@
 import { formatCvStars, getCvStarCount } from './scoring';
+import { isSupabaseConfigured, supabase } from './supabase';
 
 const APPLICATIONS_KEY = 'ems_applications_v1';
 const TELEGRAM_CONFIG_KEY = 'ems_telegram_config_v1';
@@ -73,9 +74,89 @@ export function getApplicationsEndpoint() {
   return `${base.replace(/\/+$/, '')}/api/applications`;
 }
 
+function mapAppToRow(app) {
+  return {
+    id: app.id,
+    name_and_id: app.nameAndId || '',
+    gender: app.gender || '',
+    age: app.age || '',
+    throat_clarity: app.throatClarity || '',
+    other_char_name: app.otherCharName || '',
+    other_char_id: app.otherCharId || '',
+    other_char_gang: app.otherCharGang || '',
+    other_char_position: app.otherCharPosition || '',
+    gang_info: app.gangInfo || '',
+    play_time: app.playTime || '',
+    work_shift: app.workShift || '',
+    work_schedule: app.workSchedule || '',
+    answers: app.answers || {},
+    interview_score: app.interviewScore || '0 / 10',
+    cv_stars: Number(app.cvStars ?? 0),
+    status: app.status || 'PENDING',
+    telegram_status: app.telegramStatus || 'pending',
+    telegram_error: app.telegramError || '',
+    created_at: app.submittedAt || new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function mapRowToApp(row) {
+  return {
+    id: row.id,
+    nameAndId: row.name_and_id || '',
+    gender: row.gender || '',
+    age: row.age || '',
+    throatClarity: row.throat_clarity || '',
+    otherCharName: row.other_char_name || '',
+    otherCharId: row.other_char_id || '',
+    otherCharGang: row.other_char_gang || '',
+    otherCharPosition: row.other_char_position || '',
+    gangInfo: row.gang_info || '',
+    playTime: row.play_time || '',
+    workShift: row.work_shift || '',
+    workSchedule: row.work_schedule || '',
+    answers: row.answers || {},
+    interviewScore: row.interview_score || '0 / 10',
+    cvStars: row.cv_stars ?? 0,
+    status: row.status || 'PENDING',
+    telegramStatus: row.telegram_status || 'pending',
+    telegramError: row.telegram_error || '',
+    submittedAt: row.created_at || new Date().toISOString(),
+  };
+}
+
 export async function fetchApplicationsFromBackend() {
   const endpoint = getApplicationsEndpoint();
   const localApps = getApplications();
+
+  if (isSupabaseConfigured()) {
+    try {
+      const { data, error } = await supabase
+        .from('applications')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && Array.isArray(data)) {
+        const mapped = data.map(mapRowToApp);
+        const mergedMap = new Map();
+        mapped.forEach((app) => {
+          if (app?.id) mergedMap.set(app.id, app);
+        });
+        localApps.forEach((app) => {
+          if (app?.id && !mergedMap.has(app.id)) {
+            mergedMap.set(app.id, app);
+          }
+        });
+        const merged = Array.from(mergedMap.values()).sort((a, b) =>
+          String(b.submittedAt || '').localeCompare(String(a.submittedAt || ''))
+        );
+        localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(merged));
+        return { synced: true, applications: merged, source: 'supabase' };
+      }
+    } catch {
+      // Fall back to Render backend
+    }
+  }
+
   try {
     const res = await fetch(endpoint, { method: 'GET' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -106,6 +187,19 @@ export async function fetchApplicationsFromBackend() {
 }
 
 export async function syncApplicationToBackend(application) {
+  if (isSupabaseConfigured() && application?.id) {
+    try {
+      const { error } = await supabase
+        .from('applications')
+        .upsert(mapAppToRow(application), { onConflict: 'id' });
+      if (!error) {
+        return { synced: true, application, source: 'supabase' };
+      }
+    } catch {
+      // Fall back to Render backend
+    }
+  }
+
   const endpoint = getApplicationsEndpoint();
   try {
     const res = await fetch(endpoint, {
@@ -124,6 +218,42 @@ export async function syncApplicationToBackend(application) {
 }
 
 export async function syncApplicationPatchToBackend(id, patch) {
+  if (isSupabaseConfigured() && id) {
+    try {
+      const dbPatch = { updated_at: new Date().toISOString() };
+      if (patch.nameAndId !== undefined) dbPatch.name_and_id = patch.nameAndId;
+      if (patch.gender !== undefined) dbPatch.gender = patch.gender;
+      if (patch.age !== undefined) dbPatch.age = patch.age;
+      if (patch.throatClarity !== undefined) dbPatch.throat_clarity = patch.throatClarity;
+      if (patch.otherCharName !== undefined) dbPatch.other_char_name = patch.otherCharName;
+      if (patch.otherCharId !== undefined) dbPatch.other_char_id = patch.otherCharId;
+      if (patch.otherCharGang !== undefined) dbPatch.other_char_gang = patch.otherCharGang;
+      if (patch.otherCharPosition !== undefined) dbPatch.other_char_position = patch.otherCharPosition;
+      if (patch.gangInfo !== undefined) dbPatch.gang_info = patch.gangInfo;
+      if (patch.playTime !== undefined) dbPatch.play_time = patch.playTime;
+      if (patch.workShift !== undefined) dbPatch.work_shift = patch.workShift;
+      if (patch.workSchedule !== undefined) dbPatch.work_schedule = patch.workSchedule;
+      if (patch.answers !== undefined) dbPatch.answers = patch.answers;
+      if (patch.interviewScore !== undefined) dbPatch.interview_score = patch.interviewScore;
+      if (patch.cvStars !== undefined) dbPatch.cv_stars = Number(patch.cvStars);
+      if (patch.status !== undefined) dbPatch.status = patch.status;
+      if (patch.telegramStatus !== undefined) dbPatch.telegram_status = patch.telegramStatus;
+      if (patch.telegramError !== undefined) dbPatch.telegram_error = patch.telegramError;
+
+      const { data, error } = await supabase
+        .from('applications')
+        .update(dbPatch)
+        .eq('id', id)
+        .select()
+        .single();
+      if (!error && data) {
+        return { synced: true, application: mapRowToApp(data), source: 'supabase' };
+      }
+    } catch {
+      // Fall back to Render backend
+    }
+  }
+
   const endpoint = getApplicationsEndpoint();
   try {
     const res = await fetch(endpoint, {
@@ -142,6 +272,17 @@ export async function syncApplicationPatchToBackend(id, patch) {
 }
 
 export async function deleteApplicationOnBackend(id) {
+  if (isSupabaseConfigured() && id) {
+    try {
+      const { error } = await supabase.from('applications').delete().eq('id', id);
+      if (!error) {
+        return { synced: true, source: 'supabase' };
+      }
+    } catch {
+      // Fall back to Render backend
+    }
+  }
+
   const endpoint = getApplicationsEndpoint();
   try {
     const res = await fetch(endpoint, {
